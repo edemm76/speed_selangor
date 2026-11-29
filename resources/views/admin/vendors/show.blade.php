@@ -109,9 +109,6 @@
                                     <td class="small">{{ $application->permit_type->label() }}</td>
                                     <td class="small text-nowrap">
                                         {{ $application->submitted_at?->format('d/m/Y') ?? 'Belum dihantar' }}
-                                        @if ($application->isOverdue())
-                                            <br><span class="text-danger fw-semibold">Melebihi {{ config('speed.target_days') }} hari</span>
-                                        @endif
                                     </td>
                                     <td class="pe-4">{!! $application->current_status->badge() !!}</td>
                                 </tr>

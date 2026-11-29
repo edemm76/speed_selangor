@@ -9,7 +9,7 @@ use App\Enums\PermitType;
 use App\Enums\VendorStatus;
 use App\Models\Administrator;
 use App\Models\Application;
-use App\Models\MeetingDecision;
+use App\Models\Meeting;
 use App\Models\Notification;
 use App\Models\UserNotification;
 use App\Models\Vendor;
@@ -88,7 +88,8 @@ class SpeedSelangorSeeder extends Seeder
 
         /* ---------------- Applications ----------------
            Steps: [status, gap in days since the previous step, remark, by vendor?]
-           A step for Approved / Rejected after Verified records a meeting decision.  */
+           The "Dalam Semakan" step (S::Scheduled) appoints the Pegawai and schedules the meeting;
+           a following Approved / Rejected step records the meeting decision.  */
 
         // A draft (only the applicant sees it)
         $this->application($v['binaan'], PermitType::KebenaranMerancang,
@@ -100,7 +101,7 @@ class SpeedSelangorSeeder extends Seeder
             'Ubahsuai Tambahan Dapur Rumah Teres', 'No. 23, Taman Bestari, 45000 Kuala Selangor',
             2, [[S::Submitted]]);
 
-        // SS-2026-0002 Dalam Semakan
+        // SS-2026-0002 Semakan Dokumen
         $this->application($v['binaan'], PermitType::PelanBangunan,
             'Pembinaan Bangunan Pejabat 3 Tingkat', 'Lot 455, Jalan Kapar, 45000 Kuala Selangor',
             6, [[S::Submitted], [S::UnderReview, 1]]);
@@ -110,18 +111,20 @@ class SpeedSelangorSeeder extends Seeder
             'Cadangan Pecah Sempadan Tanah Pertanian', 'Lot 7788, Mukim Ijok, 45600 Kuala Selangor',
             10, [[S::Submitted], [S::UnderReview, 1], [S::ActionRequired, 1, 'Dokumen perlu dikemas kini: Salinan Geran Tanah. Sila kemukakan salinan geran tanah yang terkini dan jelas.']]);
 
-        // SS-2026-0004 Disahkan, waiting for the meeting (overdue)
+        // SS-2026-0004 Dalam Semakan: meeting in 6 days (the date was changed once)
         $this->application($v['binaan'], PermitType::KebenaranMerancang,
             'Pembinaan Gudang Simpanan Satu Tingkat', 'Lot 3030, Kawasan Perindustrian Bukit Rotan, 45700 Kuala Selangor',
-            20, [[S::Submitted], [S::UnderReview, 1], [S::Verified, 1]]);
+            20, [[S::Submitted], [S::UnderReview, 1], [S::Scheduled, 1]],
+            ['no' => '25/2026', 'at' => now()->addDays(6)->setTime(10, 0), 'first_at' => now()->subDays(4)->setTime(10, 0),
+             'reschedule_reason' => 'Mesyuarat ditangguhkan kerana pengerusi bertugas di luar daerah.']);
 
         // SS-2026-0005 Diluluskan (Lulus) in 3 days
         $this->application($v['binaan'], PermitType::UbahsuaiRumah,
             'Ubahsuai Anjung Rumah Berkembar', 'No. 8, Taman Seri Tanjung, 45500 Tanjong Karang',
-            12, [[S::Submitted], [S::UnderReview, 1], [S::Verified, 1], [S::Approved, 1]],
+            12, [[S::Submitted], [S::UnderReview, 1], [S::Scheduled, 1], [S::Approved, 1]],
             ['result' => MeetingResult::Lulus, 'no' => '21/2026']);
 
-        // SS-2026-0006 Dalam Semakan (overdue)
+        // SS-2026-0006 Semakan Dokumen (documents being checked)
         $this->application($v['teguh'], PermitType::PelanBangunan,
             'Pembinaan Surau Kampung 1 Tingkat', 'Lot 99, Kampung Kuantan, 45000 Kuala Selangor',
             18, [[S::Submitted], [S::UnderReview, 1]]);
@@ -129,11 +132,11 @@ class SpeedSelangorSeeder extends Seeder
         // SS-2026-0007 Ditolak at the meeting
         $this->application($v['teguh'], PermitType::KebenaranMerancang,
             'Cadangan Stesen Minyak di Tanah Pertanian', 'Lot 1500, Jalan Kuala Selangor - Sabak Bernam',
-            9, [[S::Submitted], [S::UnderReview, 1], [S::Verified, 1], [S::Rejected, 1]],
+            9, [[S::Submitted], [S::UnderReview, 1], [S::Scheduled, 1], [S::Rejected, 1]],
             ['result' => MeetingResult::Ditolak, 'no' => '22/2026',
              'reason' => 'Cadangan bercanggah dengan zon guna tanah pertanian dalam Rancangan Tempatan Daerah Kuala Selangor.']);
 
-        // SS-2026-0008 Dalam Semakan
+        // SS-2026-0008 Semakan Dokumen
         $this->application($v['hafiz'], PermitType::UbahsuaiRumah,
             'Ubahsuai Bumbung dan Tambahan Bilik', 'No. 15, Jalan Melati 3, Taman Melati, 45000 Kuala Selangor',
             3, [[S::Submitted], [S::UnderReview, 1]]);
@@ -161,60 +164,62 @@ class SpeedSelangorSeeder extends Seeder
             5, [[S::Submitted], [S::UnderReview, 1],
                 [S::ActionRequired, 1, 'Dokumen perlu dikemas kini: Surat Kelulusan KM. Surat yang dikemukakan telah tamat tempoh, sila kemukakan salinan terkini.']]);
 
-        // SS-2026-0013 Disahkan (waiting for the meeting)
+        // SS-2026-0013 Dalam Semakan: meeting tomorrow (officers get a reminder)
         $this->application($v['nurul'], PermitType::UbahsuaiRumah,
             'Ubahsuai Ruang Tamu dan Tambahan Porch', 'No. 2, Jalan Melawati 6, Taman Melawati, 45000 Kuala Selangor',
-            7, [[S::Submitted], [S::UnderReview, 1], [S::Verified, 2]]);
+            7, [[S::Submitted], [S::UnderReview, 1], [S::Scheduled, 2]],
+            ['no' => '24/2026', 'at' => now()->addDay()->setTime(14, 30)]);
 
-        // SS-2026-0014 Disahkan (overdue, waiting for the meeting)
+        // SS-2026-0014 Dalam Semakan: meeting held yesterday, decision not recorded yet
         $this->application($v['hijau'], PermitType::KebenaranMerancang,
             'Cadangan Pembangunan Taman Perumahan Mampu Milik', 'Lot 5120, Mukim Ijok, 45600 Kuala Selangor',
-            16, [[S::Submitted], [S::UnderReview, 2], [S::Verified, 3]]);
+            16, [[S::Submitted], [S::UnderReview, 2], [S::Scheduled, 3]],
+            ['no' => '23/2026', 'at' => now()->subDay()->setTime(10, 0)]);
 
         // SS-2026-0015 Diluluskan (Lulus) in 9 days
         $this->application($v['lim'], PermitType::UbahsuaiRumah,
             'Ubahsuai Kedai Runcit di Tingkat Bawah Rumah', 'No. 45, Jalan Pasar Baru, 45000 Kuala Selangor',
-            25, [[S::Submitted], [S::UnderReview, 2], [S::Verified, 3], [S::Approved, 4]],
+            25, [[S::Submitted], [S::UnderReview, 2], [S::Scheduled, 3], [S::Approved, 4]],
             ['result' => MeetingResult::Lulus, 'no' => '18/2026']);
 
-        // SS-2026-0016 Diluluskan after a resubmission, in 18 days (late)
+        // SS-2026-0016 Diluluskan after a resubmission, in 18 days
         $this->application($v['teknik'], PermitType::PelanBangunan,
             'Pembinaan Bengkel Kenderaan Berat', 'Lot 310, Jalan Kuala Selangor - Klang, 45000 Kuala Selangor',
             30, [[S::Submitted], [S::UnderReview, 1],
                 [S::ActionRequired, 2, 'Dokumen perlu dikemas kini: Pelan Bangunan. Pelan tidak menunjukkan laluan kecemasan dan kemudahan bomba.'],
                 [S::UnderReview, 4, 'Permohonan dihantar semula oleh pemohon selepas pembetulan. Catatan pemohon: Pelan bangunan telah dipinda.', true, ['pelan_bangunan']],
-                [S::Verified, 2], [S::Approved, 9]],
+                [S::Scheduled, 2], [S::Approved, 9]],
             ['result' => MeetingResult::Lulus, 'no' => '17/2026']);
 
         // SS-2026-0017 Lulus dengan Pindaan
         $this->application($v['kavitha'], PermitType::UbahsuaiRumah,
             'Tambahan Dapur dan Bilik Air di Belakang Rumah', 'No. 19, Jalan Ijok Permai 1, Taman Ijok Permai, 45600 Bestari Jaya',
-            14, [[S::Submitted], [S::UnderReview, 1], [S::Verified, 3], [S::Approved, 5]],
+            14, [[S::Submitted], [S::UnderReview, 1], [S::Scheduled, 3], [S::Approved, 5]],
             ['result' => MeetingResult::LulusDenganPindaan, 'no' => '20/2026',
              'amendments' => 'Kurangkan unjuran bumbung belakang supaya tidak melebihi sempadan lot dan sediakan longkang di sepanjang sempadan.']);
 
         // SS-2026-0018 Lulus dengan Pindaan
         $this->application($v['sinar'], PermitType::KebenaranMerancang,
             'Cadangan Pembangunan Bercampur Rumah Kedai dan Pangsapuri', 'Lot 880, Jalan Bukit Melawati, 45000 Kuala Selangor',
-            28, [[S::Submitted], [S::UnderReview, 2], [S::Verified, 3], [S::Approved, 6]],
+            28, [[S::Submitted], [S::UnderReview, 2], [S::Scheduled, 3], [S::Approved, 6]],
             ['result' => MeetingResult::LulusDenganPindaan, 'no' => '18/2026',
              'amendments' => 'Lebarkan jalan masuk utama kepada 20 meter dan tambah rezab kawasan lapang kepada 10% daripada keluasan tapak.']);
 
         // SS-2026-0019 Ditolak at the meeting
         $this->application($v['zaki'], PermitType::UbahsuaiRumah,
             'Ubahsuai Tambahan Dua Tingkat di Sisi Rumah', 'No. 10, Jalan Kampung Kuantan, 45000 Kuala Selangor',
-            21, [[S::Submitted], [S::UnderReview, 2], [S::Verified, 3], [S::Rejected, 5]],
+            21, [[S::Submitted], [S::UnderReview, 2], [S::Scheduled, 3], [S::Rejected, 5]],
             ['result' => MeetingResult::Ditolak, 'no' => '19/2026',
              'reason' => 'Tambahan binaan melepasi garisan sempadan lot dan tidak mematuhi keperluan anjakan bangunan.']);
 
         // SS-2026-0020 Diluluskan (Lulus) in 6 days
         $this->application($v['zainab'], PermitType::UbahsuaiRumah,
             'Ubahsuai Pagar dan Pintu Pagar Hadapan', 'No. 28, Jalan Sungai Sembilang, 45800 Jeram',
-            18, [[S::Submitted], [S::UnderReview, 1], [S::Verified, 2], [S::Approved, 3]],
+            18, [[S::Submitted], [S::UnderReview, 1], [S::Scheduled, 2], [S::Approved, 3]],
             ['result' => MeetingResult::Lulus, 'no' => '19/2026']);
 
-        // Deadline alerts to officers for applications past the 14-day target
-        Artisan::call('speed:notify-overdue');
+        // Meeting reminders to officers (tomorrow's meeting, meeting held without a decision)
+        Artisan::call('speed:meeting-reminders');
     }
 
     /* ======================================================================
@@ -270,9 +275,9 @@ class SpeedSelangorSeeder extends Seeder
             'project_title' => $title,
             'project_description' => $this->description($permit, $title),
             'site_address' => $address,
-            // a point around Kuala Selangor town
-            'latitude' => 3.3400000 + mt_rand(-300, 300) / 10000,
-            'longitude' => 101.2500000 + mt_rand(-300, 300) / 10000,
+            // site pin near the town in the address (inside Kuala Selangor district)
+            'latitude' => $this->pin($address)[0],
+            'longitude' => $this->pin($address)[1],
             'current_status' => S::Draft,
             'submitted_at' => $submittedAt,
         ]);
@@ -286,13 +291,19 @@ class SpeedSelangorSeeder extends Seeder
             $this->storeDocument($application, $vendor, $type, $label, $submittedAt);
         }
 
+        // Date of every step first (the meeting date = the day of the final decision)
+        $dates = [];
         $at = $submittedAt->copy();
+        foreach ($steps as $i => $step) {
+            $at = $i === 0 ? $at : $at->copy()->addDays($step[1] ?? 0)->addHours(1);
+            $dates[$i] = $at;
+        }
         $last = count($steps) - 1;
 
         foreach ($steps as $i => $step) {
             [$status, $gap, $remark, $byVendor, $replaced] = $step + [1 => 0, 2 => null, 3 => null, 4 => []];
             $byVendor ??= $status === S::Submitted;
-            $at = $i === 0 ? $at : $at->copy()->addDays($gap)->addHours(1);
+            $at = $dates[$i];
             $adminId = $byVendor ? null : $this->officer->admin_id;
 
             // Corrected documents uploaded again at resubmission
@@ -304,10 +315,15 @@ class SpeedSelangorSeeder extends Seeder
                 $this->storeDocument($application, $vendor, $type, $permit->requiredDocuments()[$type] . ' (Pindaan)', $at);
             }
 
-            // Final decision after verification -> meeting record first
+            // Documents verified -> appoint the Pegawai and schedule the meeting
+            if ($status === S::Scheduled) {
+                $meetingAt = $i < $last ? $dates[$last]->copy()->setTime(10, 0) : ($meeting['first_at'] ?? $meeting['at']);
+                $remark = $this->scheduleMeeting($application, $meeting ?? [], $meetingAt, $at)->scheduleLine();
+            }
+
+            // Final decision after the meeting
             if ($i === $last && $meeting && in_array($status, [S::Approved, S::Rejected])) {
-                $decision = $this->meetingDecision($application, $meeting, $at);
-                $remark = $decision->summaryLine();
+                $remark = $this->recordDecision($application, $meeting, $at)->summaryLine();
             }
 
             $remark ??= $this->defaultRemark($status);
@@ -321,7 +337,7 @@ class SpeedSelangorSeeder extends Seeder
                 'created_at' => $at,
             ]);
 
-            if (in_array($status, [S::ActionRequired, S::Verified])) {
+            if (in_array($status, [S::ActionRequired, S::Scheduled])) {
                 $application->verifications()->forceCreate([
                     'application_id' => $application->application_id,
                     'verified_by_admin_id' => $this->officer->admin_id,
@@ -333,6 +349,21 @@ class SpeedSelangorSeeder extends Seeder
 
             // The notifications this step would have sent (same texts as the real system)
             $this->notify($application, $status, $remark, $adminId, $at);
+        }
+
+        // Meeting date changed once (still "Dalam Semakan")
+        if (isset($meeting['first_at']) && $application->current_status === S::Scheduled) {
+            $at = $at->copy()->addDays(2);
+            $old = $application->meeting->when();
+            $application->meeting->forceFill(['meeting_at' => $meeting['at'], 'reschedule_count' => 1])->save();
+            $application->statusHistories()->forceCreate([
+                'application_id' => $application->application_id,
+                'status' => S::Scheduled->value,
+                'updated_by_admin_id' => $this->officer->admin_id,
+                'remarks' => 'Tarikh mesyuarat ditukar daripada ' . $old . ' kepada ' . $application->meeting->when() . '. Sebab: ' . $meeting['reschedule_reason'],
+                'created_at' => $at,
+            ]);
+            $this->notify($application, null, '', null, $at, fn () => Notifier::meetingRescheduled($application, $application->meeting, $old));
         }
 
         // Keep the updated_at in step with the last change
@@ -368,30 +399,56 @@ class SpeedSelangorSeeder extends Seeder
         ]);
     }
 
-    /** Meeting decision (+ sample minutes PDF), held on the day of the final decision */
-    private function meetingDecision(Application $application, array $meeting, Carbon $at): MeetingDecision
+    /** Pegawai Bertanggungjawab (typed names, not system users) */
+    private const PEGAWAI = [
+        ['Encik Hafiz bin Omar', 'Penolong Pegawai Perancang Bandar'],
+        ['Puan Norazlina binti Ahmad', 'Pegawai Perancang Bandar'],
+        ['Encik Kumaran a/l Rajan', 'Penolong Pegawai Perancang Bandar'],
+    ];
+
+    /** Appoint the Pegawai and schedule the meeting (verification step) */
+    private function scheduleMeeting(Application $application, array $meeting, Carbon $meetingAt, Carbon $at): Meeting
+    {
+        [$name, $position] = self::PEGAWAI[$application->application_id % count(self::PEGAWAI)];
+
+        $record = $application->meeting()->forceCreate([
+            'application_id' => $application->application_id,
+            'officer_name' => $name,
+            'officer_position' => $position,
+            'officer_department' => config('speed.meeting.department'),
+            'meeting_title' => 'Mesyuarat Jawatankuasa OSC Bil. ' . ($meeting['no'] ?? '20/2026'),
+            'meeting_at' => $meetingAt,
+            'department' => config('speed.meeting.department'),
+            'scheduled_by_admin_id' => $this->officer->admin_id,
+            'created_at' => $at,
+            'updated_at' => $at,
+        ]);
+
+        $application->setRelation('meeting', $record);
+
+        return $record;
+    }
+
+    /** Record the meeting decision (+ sample minutes PDF) on the day of the meeting */
+    private function recordDecision(Application $application, array $meeting, Carbon $at): Meeting
     {
         $result = $meeting['result'];
-        $title = 'Mesyuarat Jawatankuasa OSC Bil. ' . $meeting['no'];
+        $record = $application->meeting;
         $path = 'meetings/' . $application->application_id . '/minit-' . Str::random(10) . '.pdf';
 
         Storage::disk(config('speed.upload.disk'))->put($path, $this->pdf([
-            'MINIT ' . strtoupper($title),
+            'MINIT ' . strtoupper($record->meeting_title),
             'DOKUMEN CONTOH UNTUK UJIAN SISTEM SAHAJA',
             '',
-            'Tarikh     : ' . $at->format('d/m/Y'),
-            'Jabatan    : ' . config('speed.meeting.department'),
+            'Tarikh     : ' . $record->meeting_at->format('d/m/Y, g:i a'),
+            'Jabatan    : ' . $record->department,
             'Pengerusi  : Tuan Haji Kamal bin Hassan',
+            'Pegawai    : ' . $record->officer_name,
             'Permohonan : ' . $application->reference_no . ' - ' . $application->project_title,
             'Keputusan  : ' . $result->label(),
         ]));
 
-        $decision = $application->meetingDecision()->forceCreate([
-            'application_id' => $application->application_id,
-            'meeting_title' => $title,
-            'meeting_date' => $at->toDateString(),
-            'department' => config('speed.meeting.department'),
-            'checked_by' => $this->officer->name . ' (Penolong Pegawai Perancang Bandar)',
+        $record->forceFill([
             'approver_name' => 'Tuan Haji Kamal bin Hassan',
             'approver_position' => 'Pengerusi Jawatankuasa OSC',
             'result' => $result->value,
@@ -404,26 +461,52 @@ class SpeedSelangorSeeder extends Seeder
             },
             'minutes_file_name' => 'minit-mesyuarat-' . str_replace('/', '-', $meeting['no']) . '.pdf',
             'minutes_file_path' => $path,
+            'decided_at' => $at,
             'recorded_by_admin_id' => $this->officer->admin_id,
-            'created_at' => $at,
+            'reminder_sent_at' => $at,
+            'overdue_alert_sent_at' => $at,
             'updated_at' => $at,
-        ]);
+        ])->save();
 
-        $application->setRelation('meetingDecision', $decision);
+        return $record;
+    }
 
-        return $decision;
+    /** Site pin near the town named in the address (all inside Kuala Selangor district) */
+    private function pin(string $address): array
+    {
+        $towns = [
+            'Tanjong Karang' => [3.4232, 101.1905],
+            'Jeram' => [3.2196, 101.3047],
+            'Bestari Jaya' => [3.3925, 101.4172],
+            'Ijok' => [3.3255, 101.4125],
+            'Bukit Rotan' => [3.3335, 101.2925],
+            'Sabak Bernam' => [3.4720, 101.1550],
+            'Kampung Kuantan' => [3.3605, 101.2985],
+        ];
+        $base = [3.3392, 101.2575]; // Kuala Selangor town
+        foreach ($towns as $name => $point) {
+            if (str_contains($address, $name)) {
+                $base = $point;
+                break;
+            }
+        }
+
+        // small offset so sites in the same town do not overlap (about 300 m)
+        $seed = crc32($address);
+
+        return [round($base[0] + (($seed % 61) - 30) / 10000, 7), round($base[1] + ((intdiv($seed, 61) % 61) - 30) / 10000, 7)];
     }
 
     /**
      * Send the step's notifications through the real Notifier, then date them to the step.
      * Older notifications are marked as read so only recent ones show as new.
      */
-    private function notify(Application $application, S $status, string $remark, ?int $adminId, Carbon $at): void
+    private function notify(Application $application, ?S $status, string $remark, ?int $adminId, Carbon $at, ?\Closure $send = null): void
     {
         $lastNotification = Notification::max('notification_id') ?? 0;
         $lastRecipient = UserNotification::max('user_notification_id') ?? 0;
 
-        Notifier::statusChanged($application, $status, $remark, $adminId);
+        $send ? $send() : Notifier::statusChanged($application, $status, $remark, $adminId);
 
         Notification::where('notification_id', '>', $lastNotification)->update(['created_at' => $at]);
         UserNotification::where('user_notification_id', '>', $lastRecipient)->update([
@@ -445,9 +528,8 @@ class SpeedSelangorSeeder extends Seeder
     {
         return match ($status) {
             S::Submitted => 'Permohonan dihantar oleh pemohon.',
-            S::UnderReview => 'Permohonan sedang disemak oleh pegawai.',
+            S::UnderReview => 'Dokumen permohonan sedang disemak oleh pegawai.',
             S::ActionRequired => 'Maklumat tambahan diperlukan.',
-            S::Verified => 'Maklumat dan dokumen permohonan telah disemak dan disahkan. Dimajukan ke proses seterusnya.',
             S::Approved => 'Permohonan diluluskan.',
             S::Rejected => 'Permohonan ditolak.',
             default => '',

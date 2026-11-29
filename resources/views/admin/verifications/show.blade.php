@@ -2,9 +2,6 @@
 
 @php
     $status = $application->current_status;
-    $target = config('speed.target_days');
-    $days = $application->daysElapsed();
-    $percent = min(100, (int) round($days / max(1, $target) * 100));
     $vendor = $application->vendor;
     $required = $application->permit_type->requiredDocuments();
     $resubmitted = $application->isResubmitted();
@@ -85,16 +82,8 @@
                             <dt class="col-sm-4 text-muted fw-normal">Alamat Tapak</dt>
                             <dd class="col-sm-8" style="white-space: pre-line">{{ $application->site_address }}</dd>
 
-                            <dt class="col-sm-4 text-muted fw-normal">Koordinat</dt>
-                            <dd class="col-sm-8 mb-0">
-                                @if ($application->latitude && $application->longitude)
-                                    {{ $application->latitude }}, {{ $application->longitude }}
-                                    <a href="https://www.google.com/maps?q={{ $application->latitude }},{{ $application->longitude }}"
-                                       target="_blank" rel="noopener" class="ms-1 small"><i class="bi bi-geo-alt"></i> Lihat di peta</a>
-                                @else
-                                    —
-                                @endif
-                            </dd>
+                            <dt class="col-sm-4 text-muted fw-normal">Lokasi Tapak</dt>
+                            <dd class="col-sm-8 mb-0">@include('partials.site-map', ['application' => $application, 'height' => 200])</dd>
                         </dl>
 
                         <label class="ss-check border rounded-3 p-2 px-3 d-flex gap-2 align-items-center mb-0">
@@ -132,7 +121,7 @@
                     </div>
                 </div>
 
-                {{-- C. Decision --}}
+                {{-- C. A1: something is missing -> ask the applicant --}}
                 <div class="card mb-3">
                     <div class="card-header">C. Keputusan Semakan</div>
                     <div class="card-body">
@@ -145,14 +134,30 @@
                         @error('notes') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         <div class="form-text">Item yang tidak ditanda akan disenaraikan secara automatik dalam catatan kepada pemohon.</div>
                     </div>
-                    <div class="card-footer bg-white d-flex flex-column flex-sm-row justify-content-end gap-2">
+                    <div class="card-footer bg-white d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+                        <span class="small text-muted">Ada dokumen atau maklumat yang tidak lengkap?</span>
                         {{-- [A1] Request Additional Info --}}
                         <button type="submit" name="decision" value="action_required" class="btn btn-outline-danger">
                             <i class="bi bi-reply"></i> Minta Maklumat Tambahan
                         </button>
-                        {{-- [A2] Forward Next Process --}}
-                        <button type="submit" name="decision" value="verified" class="btn btn-primary" id="btn-verify">
-                            <i class="bi bi-patch-check"></i> Sahkan &amp; Majukan
+                    </div>
+                </div>
+
+                {{-- D. A2: everything complete -> appoint the Pegawai and schedule the meeting --}}
+                <div class="card mb-3" id="schedule-card">
+                    <div class="card-header"><i class="bi bi-calendar-check"></i> D. Sahkan &amp; Jadualkan Mesyuarat</div>
+                    <div class="card-body">
+                        <div id="schedule-locked" class="text-muted small">
+                            <i class="bi bi-lock"></i> Tandakan semua item di bahagian A dan B sebagai lengkap untuk melantik Pegawai Bertanggungjawab dan menjadualkan mesyuarat.
+                        </div>
+                        <div id="schedule-fields" class="d-none">
+                            @include('partials.meeting-schedule-fields', ['meeting' => null])
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white text-end">
+                        {{-- [A2] Forward Next Process: documents verified + meeting scheduled -> "Dalam Semakan" --}}
+                        <button type="submit" name="decision" value="scheduled" class="btn btn-primary" id="btn-verify">
+                            <i class="bi bi-patch-check"></i> Sahkan &amp; Jadualkan Mesyuarat
                         </button>
                     </div>
                 </div>
@@ -160,35 +165,7 @@
         </div>
 
         <div class="col-lg-4">
-            {{-- Processing time vs Speed Selangor target --}}
-            <div class="card mb-3">
-                <div class="card-header">Tempoh Pemprosesan</div>
-                <div class="card-body">
-                    @if ($status->isFinal())
-                        <div class="fs-3 fw-bold {{ $days <= $target ? 'text-success' : 'text-danger' }}">{{ $days }} hari</div>
-                        <div class="small text-muted">
-                            Selesai {{ $days <= $target ? 'dalam' : 'melebihi' }} sasaran {{ $target }} hari.
-                        </div>
-                    @else
-                        <div class="d-flex justify-content-between align-items-end">
-                            <div class="fs-3 fw-bold {{ $application->isOverdue() ? 'text-danger' : '' }}">{{ $days }} hari</div>
-                            <div class="small text-muted mb-2">sasaran {{ $target }} hari</div>
-                        </div>
-                        <div class="progress my-2" role="progressbar" aria-label="Tempoh pemprosesan"
-                             aria-valuenow="{{ $days }}" aria-valuemin="0" aria-valuemax="{{ $target }}" style="height: 8px">
-                            <div class="progress-bar {{ $application->isOverdue() ? 'bg-danger' : ($percent >= 70 ? 'bg-warning' : 'bg-success') }}"
-                                 style="width: {{ $percent }}%"></div>
-                        </div>
-                        <div class="small {{ $application->isOverdue() ? 'text-danger fw-semibold' : 'text-muted' }}">
-                            @if ($application->isOverdue())
-                                Melebihi sasaran sebanyak {{ abs($application->daysRemaining()) }} hari.
-                            @else
-                                Baki {{ $application->daysRemaining() }} hari sebelum sasaran.
-                            @endif
-                        </div>
-                    @endif
-                </div>
-            </div>
+            @include('partials.processing-time', ['application' => $application])
 
             {{-- Status timeline (newest first) --}}
             <div class="card mb-3">
@@ -221,15 +198,19 @@
             const items = document.querySelectorAll('.verify-item');
             const summary = document.getElementById('verify-summary');
             const btnVerify = document.getElementById('btn-verify');
+            const fields = document.getElementById('schedule-fields');
+            const locked = document.getElementById('schedule-locked');
 
-            // "Sahkan & Majukan" only works when everything is ticked
+            // "Sahkan & Jadualkan Mesyuarat" only works when everything is ticked
             function update() {
                 const total = items.length;
                 const ticked = Array.from(items).filter(function (i) { return i.checked; }).length;
                 const complete = ticked === total;
                 btnVerify.disabled = !complete;
+                fields.classList.toggle('d-none', !complete);
+                locked.classList.toggle('d-none', complete);
                 summary.innerHTML = complete
-                    ? '<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill"></i> Semua item lengkap. Permohonan boleh disahkan.</span>'
+                    ? '<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill"></i> Semua item lengkap. Sila lantik Pegawai Bertanggungjawab dan jadualkan mesyuarat di bahagian D.</span>'
                     : '<span class="text-muted"><i class="bi bi-list-check"></i> ' + ticked + ' daripada ' + total + ' item ditanda lengkap.</span>';
             }
             items.forEach(function (i) { i.addEventListener('change', update); });

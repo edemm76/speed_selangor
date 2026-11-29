@@ -89,23 +89,7 @@
                     @error('site_address') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
 
-                <div class="row g-3">
-                    <div class="col-sm-6">
-                        <label for="latitude" class="form-label">Latitud <span class="text-muted small">(pilihan)</span></label>
-                        <input type="text" inputmode="decimal" name="latitude" id="latitude"
-                               value="{{ old('latitude', $application->latitude) }}"
-                               class="form-control @error('latitude') is-invalid @enderror" placeholder="Contoh: 3.3391">
-                        @error('latitude') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                    </div>
-                    <div class="col-sm-6">
-                        <label for="longitude" class="form-label">Longitud <span class="text-muted small">(pilihan)</span></label>
-                        <input type="text" inputmode="decimal" name="longitude" id="longitude"
-                               value="{{ old('longitude', $application->longitude) }}"
-                               class="form-control @error('longitude') is-invalid @enderror" placeholder="Contoh: 101.2453">
-                        @error('longitude') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                    </div>
-                </div>
-                <div class="form-text">Koordinat boleh disalin dari Google Maps (klik kanan pada lokasi tapak).</div>
+                @include('partials.location-picker', ['application' => $application])
             </div>
         </div>
 

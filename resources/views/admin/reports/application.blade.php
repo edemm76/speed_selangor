@@ -5,9 +5,8 @@
 @php
     $vendor = $application->vendor;
     $status = $application->current_status;
-    $target = config('speed.target_days');
     $days = $application->daysElapsed();
-    $decision = $application->meetingDecision;
+    $meeting = $application->meeting;
 @endphp
 <!DOCTYPE html>
 <html lang="ms">
@@ -74,8 +73,8 @@
                 </td>
                 <td style="text-align: right;">
                     <span class="badge bg-{{ $status->color() }}">{{ $status->label() }}</span>
-                    @if ($decision && $decision->result->label() !== $status->label() && $decision->result !== \App\Enums\MeetingResult::Lulus)
-                        <div style="margin-top: 4px;"><span class="badge bg-{{ $decision->result->color() }}">{{ $decision->result->label() }}</span></div>
+                    @if ($meeting?->result && $meeting->result->label() !== $status->label() && $meeting->result !== \App\Enums\MeetingResult::Lulus)
+                        <div style="margin-top: 4px;"><span class="badge bg-{{ $meeting->result->color() }}">{{ $meeting->result->label() }}</span></div>
                     @endif
                 </td>
             </tr>
@@ -84,16 +83,14 @@
         <table class="meta" style="margin-top: 8px;">
             <tr>
                 <td style="width: 33%;"><span class="muted">Tarikh dihantar:</span> {{ $application->submitted_at?->format('d/m/Y') }}</td>
-                <td style="width: 33%;"><span class="muted">Tempoh pemprosesan:</span>
-                    <span class="{{ $days <= $target ? 'ok' : 'late' }}">{{ $days }} hari</span> / sasaran {{ $target }} hari
-                </td>
+                <td style="width: 33%;"><span class="muted">Tempoh proses:</span> {{ $days }} hari</td>
                 <td style="text-align: right;">
                     @if ($status->isFinal())
-                        <span class="{{ $days <= $target ? 'ok' : 'late' }}">Selesai {{ $days <= $target ? 'dalam' : 'melebihi' }} sasaran</span>
-                    @elseif ($application->isOverdue())
-                        <span class="late">Melebihi sasaran {{ abs($application->daysRemaining()) }} hari</span>
+                        <span class="ok">Selesai pada {{ $application->decidedAt()?->format('d/m/Y') }}</span>
+                    @elseif ($meeting)
+                        <span class="muted">Mesyuarat: {{ $meeting->meeting_at->format('d/m/Y, g:i a') }}</span>
                     @else
-                        <span class="muted">Baki {{ $application->daysRemaining() }} hari</span>
+                        <span class="muted">Dalam proses</span>
                     @endif
                 </td>
             </tr>
@@ -152,34 +149,39 @@
                     <tr>
                         <td>{{ $v->created_at->format('d/m/Y, h:i A') }}</td>
                         <td>{{ $v->admin?->name ?? '-' }}</td>
-                        <td>{{ $v->decision->label() }}</td>
+                        <td>{{ $v->decision === \App\Enums\ApplicationStatus::Scheduled ? 'Disahkan & dijadualkan' : $v->decision->label() }}</td>
                         <td>{{ $v->notes }}</td>
                     </tr>
                 @endforeach
             </table>
         @endif
 
-        {{-- E. Meeting decision --}}
-        <h2>E. KEPUTUSAN MESYUARAT</h2>
-        @if ($decision)
+        {{-- E. Meeting --}}
+        <h2>E. MESYUARAT &amp; KEPUTUSAN</h2>
+        @if ($meeting)
             <table class="info">
-                <tr><td class="label">Mesyuarat</td><td>{{ $decision->meeting_title }}</td></tr>
-                <tr><td class="label">Tarikh Mesyuarat</td><td>{{ $decision->meeting_date->format('d/m/Y') }}</td></tr>
-                <tr><td class="label">Jabatan</td><td>{{ $decision->department }}</td></tr>
-                <tr><td class="label">Disemak Oleh</td><td>{!! nl2br(e($decision->checked_by)) !!}</td></tr>
-                <tr><td class="label">Diputuskan Oleh</td><td>{{ $decision->approver() }}</td></tr>
-                <tr><td class="label">Keputusan</td><td><span class="badge bg-{{ $decision->result->color() }}">{{ $decision->result->label() }}</span></td></tr>
-                @if ($decision->amendments)
-                    <tr><td class="label">Pindaan Diperlukan</td><td>{!! nl2br(e($decision->amendments)) !!}</td></tr>
+                <tr><td class="label">Mesyuarat</td><td>{{ $meeting->meeting_title }}</td></tr>
+                <tr><td class="label">Tarikh &amp; Masa</td><td>{{ $meeting->when() }}@if ($meeting->reschedule_count) (ditukar {{ $meeting->reschedule_count }} kali)@endif</td></tr>
+                <tr><td class="label">Jabatan</td><td>{{ $meeting->department }}</td></tr>
+                <tr><td class="label">Pegawai Bertanggungjawab</td><td>{{ $meeting->officer() }}</td></tr>
+                <tr><td class="label">Dijadualkan Oleh</td><td>{{ $meeting->scheduledBy?->name ?? '-' }} ({{ $meeting->created_at?->format('d/m/Y') }})</td></tr>
+                @if ($meeting->isDecided())
+                    <tr><td class="label">Keputusan</td><td><span class="badge bg-{{ $meeting->result->color() }}">{{ $meeting->result->label() }}</span></td></tr>
+                    <tr><td class="label">Diputuskan Oleh</td><td>{{ $meeting->approver() }}</td></tr>
+                    @if ($meeting->amendments)
+                        <tr><td class="label">Pindaan Diperlukan</td><td>{!! nl2br(e($meeting->amendments)) !!}</td></tr>
+                    @endif
+                    @if ($meeting->reason)
+                        <tr><td class="label">Sebab Penolakan</td><td>{!! nl2br(e($meeting->reason)) !!}</td></tr>
+                    @endif
+                    <tr><td class="label">Ringkasan Minit</td><td>{!! nl2br(e($meeting->minutes_summary)) !!}</td></tr>
+                    <tr><td class="label">Direkod Oleh</td><td>{{ $meeting->recordedBy?->name ?? '-' }} ({{ $meeting->decided_at?->format('d/m/Y') }})</td></tr>
+                @else
+                    <tr><td class="label">Keputusan</td><td class="muted">Belum dibuat (menunggu mesyuarat)</td></tr>
                 @endif
-                @if ($decision->reason)
-                    <tr><td class="label">Sebab Penolakan</td><td>{!! nl2br(e($decision->reason)) !!}</td></tr>
-                @endif
-                <tr><td class="label">Ringkasan Minit</td><td>{!! nl2br(e($decision->minutes_summary)) !!}</td></tr>
-                <tr><td class="label">Direkod Oleh</td><td>{{ $decision->recordedBy?->name ?? '-' }} ({{ $decision->created_at?->format('d/m/Y') }})</td></tr>
             </table>
         @else
-            <p class="muted">Permohonan belum dibawa ke mesyuarat / tiada keputusan mesyuarat.</p>
+            <p class="muted">Mesyuarat belum dijadualkan.</p>
         @endif
 
         {{-- F. Status history --}}

@@ -69,8 +69,8 @@
                                 </td>
                                 <td>
                                     {{ $app->project_title }}
-                                    @if ($app->isOverdue())
-                                        <div class="small text-danger">Melebihi {{ config('speed.target_days') }} hari</div>
+                                    @if ($app->meeting && ! $app->meeting->isDecided())
+                                        <div class="small text-primary"><i class="bi bi-calendar-check"></i> Mesyuarat {{ $app->meeting->meeting_at->format('d/m/Y, g:i a') }}</div>
                                     @endif
                                 </td>
                                 <td class="text-nowrap">{{ $app->permit_type->label() }}</td>

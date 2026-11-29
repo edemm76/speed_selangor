@@ -54,6 +54,7 @@ class ApplicationController extends Controller
         $filter = array_key_exists($request->query('status'), $groups) ? $request->query('status') : null;
 
         $applications = $vendor->applications()
+            ->with('meeting')
             ->when($filter, fn ($q) => $q->whereIn('current_status', array_map(fn ($s) => $s->value, $groups[$filter][1])))
             ->latest('updated_at')
             ->paginate(10)
@@ -88,7 +89,7 @@ class ApplicationController extends Controller
             return redirect()->route('vendor.applications.edit', $application);
         }
 
-        $application->load(['documents', 'statusHistories.admin', 'verifications.admin', 'meetingDecision']);
+        $application->load(['documents', 'statusHistories.admin', 'verifications.admin', 'meeting']);
 
         return view('vendor.applications.show', compact('application'));
     }
@@ -179,8 +180,8 @@ class ApplicationController extends Controller
         $data = $request->validate([
             'project_description' => ['required', 'string', 'max:2000'],
             'site_address' => ['required', 'string', 'max:500'],
-            'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'between:2.5,3.9'],
-            'longitude' => ['nullable', 'required_with:latitude', 'numeric', 'between:100.7,102.0'],
+            'latitude' => ['required', 'numeric', 'between:' . implode(',', config('speed.location.lat'))],
+            'longitude' => ['required', 'numeric', 'between:' . implode(',', config('speed.location.lng'))],
             'documents' => ['nullable', 'array'],
             'documents.*' => ['nullable', 'file', 'mimes:' . implode(',', $upload['mimes']), 'max:' . $upload['max_kb']],
             'response' => ['nullable', 'string', 'max:1000'],
@@ -203,8 +204,8 @@ class ApplicationController extends Controller
             $application->update([
                 'project_description' => $data['project_description'],
                 'site_address' => $data['site_address'],
-                'latitude' => $data['latitude'] ?? null,
-                'longitude' => $data['longitude'] ?? null,
+                'latitude' => $data['latitude'],
+                'longitude' => $data['longitude'],
             ]);
 
             $this->storeDocuments($request, $application, $docTypes);
@@ -234,6 +235,15 @@ class ApplicationController extends Controller
         return $disk->response($document->file_path, $document->file_name);
     }
 
+    /** Minutes of the committee meeting (PDF), available once the decision is recorded */
+    public function minutes(Application $application): Response
+    {
+        $this->authorizeOwner($application);
+        abort_unless($application->current_status->isFinal(), 404);
+
+        return \App\Http\Controllers\Admin\MeetingController::minutesResponse($application);
+    }
+
     /**
      * Shared by store() and update().
      * 1. Always save what is filled in first (so typed data and uploaded files are never lost).
@@ -252,9 +262,9 @@ class ApplicationController extends Controller
             'project_title' => ['required', 'string', 'max:255'],
             'project_description' => ['nullable', 'string', 'max:2000'],
             'site_address' => ['nullable', 'string', 'max:500'],
-            // Optional map point, must be inside Selangor
-            'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'between:2.5,3.9'],
-            'longitude' => ['nullable', 'required_with:latitude', 'numeric', 'between:100.7,102.0'],
+            // Map pin, must be inside Selangor (required on submit, see below)
+            'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'between:' . implode(',', config('speed.location.lat'))],
+            'longitude' => ['nullable', 'required_with:latitude', 'numeric', 'between:' . implode(',', config('speed.location.lng'))],
             'documents' => ['nullable', 'array'],
             'documents.*' => ['nullable', 'file', 'mimes:' . implode(',', $upload['mimes']), 'max:' . $upload['max_kb']],
         ], $this->messages(), $this->attributes());
@@ -292,10 +302,12 @@ class ApplicationController extends Controller
         $check = Validator::make([
             'project_description' => $application->project_description,
             'site_address' => $application->site_address,
+            'latitude' => $application->latitude,
             'declaration' => $request->input('declaration'),
         ], [
             'project_description' => ['required'],
             'site_address' => ['required'],
+            'latitude' => ['required'],
             'declaration' => ['accepted'],
         ], $this->messages(), $this->attributes());
 
@@ -366,7 +378,9 @@ class ApplicationController extends Controller
             'numeric' => ':attribute mesti nombor.',
             'latitude.between' => 'Latitud mesti berada dalam negeri Selangor (2.5 hingga 3.9).',
             'longitude.between' => 'Longitud mesti berada dalam negeri Selangor (100.7 hingga 102.0).',
-            'required_with' => 'Sila isi kedua-dua latitud dan longitud, atau biarkan kedua-duanya kosong.',
+            'required_with' => 'Sila pin lokasi tapak pada peta (latitud dan longitud).',
+            'latitude.required' => 'Sila pin lokasi tapak pada peta sebelum menghantar permohonan.',
+            'longitude.required' => 'Sila pin lokasi tapak pada peta sebelum menghantar permohonan.',
             'documents.*.mimes' => 'Dokumen mesti dalam format PDF, JPG atau PNG.',
             'documents.*.max' => 'Saiz setiap dokumen tidak boleh melebihi ' . $maxMb . ' MB.',
             'documents.*.file' => 'Dokumen gagal dimuat naik. Sila cuba lagi.',

@@ -2,53 +2,16 @@
 
 @php
     $status = $application->current_status;
-    $target = config('speed.target_days');
     $days = $application->daysElapsed();
     $decidedAt = $application->decidedAt();
-    $decision = $application->meetingDecision;
+    $meeting = $application->meeting;
     $latestNote = $application->verifications->first(); // newest officer verification
-
-    // Progress tracker: 4 stages. "Tindakan Diperlukan" sits on stage 2, the decision on stage 4.
-    $stage = match ($status) {
-        \App\Enums\ApplicationStatus::Submitted => 0,
-        \App\Enums\ApplicationStatus::UnderReview, \App\Enums\ApplicationStatus::ActionRequired => 1,
-        \App\Enums\ApplicationStatus::Verified => 2,
-        default => 3, // Approved / Rejected
-    };
-    $stages = [
-        ['label' => 'Dihantar', 'icon' => 'bi-send'],
-        ['label' => $status === \App\Enums\ApplicationStatus::ActionRequired ? 'Tindakan Diperlukan' : 'Dalam Semakan',
-         'icon' => $status === \App\Enums\ApplicationStatus::ActionRequired ? 'bi-exclamation-lg' : 'bi-search'],
-        ['label' => 'Disahkan', 'icon' => 'bi-patch-check'],
-        ['label' => $decision ? $decision->result->label() : ($status->isFinal() ? $status->label() : 'Keputusan'),
-         'icon' => $status === \App\Enums\ApplicationStatus::Rejected ? 'bi-x-lg' : 'bi-award'],
-    ];
-    // Colour of the current stage
-    $currentColor = $stage === 3 || $status === \App\Enums\ApplicationStatus::ActionRequired ? $status->color() : 'orange';
-
-    $percent = min(100, (int) round($days / max(1, $target) * 100));
 @endphp
 
 @section('title', $application->reference_no)
 
 @push('styles')
     <style>
-        /* Progress tracker */
-        .ss-steps { display: flex; list-style: none; padding: 0; margin: 0; }
-        .ss-steps li { flex: 1; text-align: center; position: relative; font-size: .85rem; color: var(--ss-muted); }
-        .ss-steps li::before { content: ""; position: absolute; top: 19px; left: -50%; width: 100%; height: 3px; background: var(--ss-border); z-index: 0; }
-        .ss-steps li:first-child::before { display: none; }
-        .ss-steps li.done::before, .ss-steps li.current::before { background: var(--ss-navy); }
-        .ss-steps .dot { position: relative; z-index: 1; width: 40px; height: 40px; border-radius: 50%; margin: 0 auto .4rem;
-            display: flex; align-items: center; justify-content: center; background: #fff; border: 3px solid var(--ss-border); font-size: 1.05rem; }
-        .ss-steps li.done .dot { background: var(--ss-navy); border-color: var(--ss-navy); color: #fff; }
-        .ss-steps li.done, .ss-steps li.current { color: var(--ss-navy); font-weight: 600; }
-        .ss-steps li.current .dot { color: #fff; }
-        .ss-steps li.current .dot.c-orange { background: var(--ss-orange); border-color: var(--ss-orange); }
-        .ss-steps li.current .dot.c-danger { background: var(--bs-danger); border-color: var(--bs-danger); }
-        .ss-steps li.current .dot.c-success { background: var(--bs-success); border-color: var(--bs-success); }
-        .ss-steps li.current .dot.c-dark { background: var(--bs-dark); border-color: var(--bs-dark); }
-
         /* Status timeline */
         .ss-timeline { list-style: none; padding: 0; margin: 0; }
         .ss-timeline li { position: relative; padding: 0 0 1.25rem 1.6rem; }
@@ -84,46 +47,38 @@
         <div class="alert alert-info">
             <i class="bi bi-arrow-repeat"></i> Permohonan anda telah <strong>dihantar semula</strong> dan sedang menunggu semakan pegawai.
         </div>
-    @elseif ($status === \App\Enums\ApplicationStatus::Verified)
+    @elseif ($status === \App\Enums\ApplicationStatus::Scheduled && $meeting)
         <div class="alert alert-primary">
-            <i class="bi bi-people"></i> Permohonan anda telah <strong>disahkan</strong> dan akan dibawa ke mesyuarat untuk keputusan.
+            <i class="bi bi-calendar-check"></i> Dokumen anda telah disahkan lengkap. Permohonan anda <strong>Dalam Semakan</strong>
+            dan akan dibawa ke <strong>{{ $meeting->meeting_title }}</strong> pada <strong>{{ $meeting->when() }}</strong>.
         </div>
     @elseif ($status === \App\Enums\ApplicationStatus::Approved)
         <div class="alert alert-success">
             <i class="bi bi-award-fill"></i> Tahniah! Permohonan anda telah
-            <strong>{{ $decision?->result === \App\Enums\MeetingResult::LulusDenganPindaan ? 'diluluskan dengan pindaan' : 'diluluskan' }}</strong>
-            pada {{ ($decision?->meeting_date ?? $decidedAt)?->format('d/m/Y') }}.
-            @if ($decision?->amendments)
+            <strong>{{ $meeting?->result === \App\Enums\MeetingResult::LulusDenganPindaan ? 'diluluskan dengan pindaan' : 'diluluskan' }}</strong>
+            pada {{ ($meeting?->meeting_at ?? $decidedAt)?->format('d/m/Y') }}.
+            @if ($meeting?->amendments)
                 Sila rujuk pindaan yang diperlukan di bawah.
             @endif
         </div>
     @elseif ($status === \App\Enums\ApplicationStatus::Rejected)
         <div class="alert alert-secondary">
             <i class="bi bi-x-circle-fill"></i> Permohonan anda telah <strong>ditolak</strong>
-            pada {{ ($decision?->meeting_date ?? $decidedAt)?->format('d/m/Y') }}.
-            <div class="mt-1"><strong>Sebab:</strong> {{ $decision?->reason ?? $application->statusHistories->last()?->remarks }}</div>
+            pada {{ ($meeting?->meeting_at ?? $decidedAt)?->format('d/m/Y') }}.
+            <div class="mt-1"><strong>Sebab:</strong> {{ $meeting?->reason ?? $application->statusHistories->last()?->remarks }}</div>
         </div>
     @endif
 
-    {{-- Progress tracker --}}
-    <div class="card mb-3">
-        <div class="card-body py-4">
-            <ol class="ss-steps">
-                @foreach ($stages as $i => $s)
-                    <li class="{{ $i < $stage ? 'done' : ($i === $stage ? 'current' : '') }}">
-                        <div class="dot {{ $i === $stage ? 'c-' . $currentColor : '' }}">
-                            <i class="bi {{ $i < $stage ? 'bi-check-lg' : $s['icon'] }}"></i>
-                        </div>
-                        {{ $s['label'] }}
-                    </li>
-                @endforeach
-            </ol>
-        </div>
-    </div>
+    @include('partials.progress-tracker', ['application' => $application])
 
     <div class="row g-3">
         <div class="col-lg-8">
-            {{-- Application details --}}
+            {{-- Stage 2 / 3: meeting details, then the decision and the minutes --}}
+            @if ($meeting)
+                @include('partials.meeting', ['meeting' => $meeting, 'forOfficer' => false])
+            @endif
+
+            {{-- Stage 1: what the applicant sent --}}
             <div class="card mb-3">
                 <div class="card-header">Maklumat Permohonan</div>
                 <div class="card-body">
@@ -143,28 +98,14 @@
                         <dt class="col-sm-4 text-muted fw-normal">Alamat Tapak</dt>
                         <dd class="col-sm-8" style="white-space: pre-line">{{ $application->site_address }}</dd>
 
-                        <dt class="col-sm-4 text-muted fw-normal">Koordinat</dt>
-                        <dd class="col-sm-8">
-                            @if ($application->latitude && $application->longitude)
-                                {{ $application->latitude }}, {{ $application->longitude }}
-                                <a href="https://www.google.com/maps?q={{ $application->latitude }},{{ $application->longitude }}"
-                                   target="_blank" rel="noopener" class="ms-1 small">
-                                    <i class="bi bi-geo-alt"></i> Lihat di peta
-                                </a>
-                            @else
-                                —
-                            @endif
-                        </dd>
+                        <dt class="col-sm-4 text-muted fw-normal">Lokasi Tapak</dt>
+                        <dd class="col-sm-8">@include('partials.site-map', ['application' => $application])</dd>
 
                         <dt class="col-sm-4 text-muted fw-normal">Tarikh Dihantar</dt>
                         <dd class="col-sm-8 mb-0">{{ $application->submitted_at?->format('d/m/Y, h:i A') }}</dd>
                     </dl>
                 </div>
             </div>
-
-            @if ($decision)
-                @include('partials.meeting-decision', ['decision' => $decision, 'forOfficer' => false])
-            @endif
 
             {{-- Documents --}}
             <div class="card mb-3">
@@ -194,35 +135,7 @@
         </div>
 
         <div class="col-lg-4">
-            {{-- Processing time vs Speed Selangor target --}}
-            <div class="card mb-3">
-                <div class="card-header">Tempoh Pemprosesan</div>
-                <div class="card-body">
-                    @if ($status->isFinal())
-                        <div class="fs-3 fw-bold {{ $days <= $target ? 'text-success' : 'text-danger' }}">{{ $days }} hari</div>
-                        <div class="small text-muted">
-                            Selesai {{ $days <= $target ? 'dalam' : 'melebihi' }} sasaran {{ $target }} hari.
-                        </div>
-                    @else
-                        <div class="d-flex justify-content-between align-items-end">
-                            <div class="fs-3 fw-bold {{ $application->isOverdue() ? 'text-danger' : '' }}">{{ $days }} hari</div>
-                            <div class="small text-muted mb-2">sasaran {{ $target }} hari</div>
-                        </div>
-                        <div class="progress my-2" role="progressbar" aria-label="Tempoh pemprosesan"
-                             aria-valuenow="{{ $days }}" aria-valuemin="0" aria-valuemax="{{ $target }}" style="height: 8px">
-                            <div class="progress-bar {{ $application->isOverdue() ? 'bg-danger' : ($percent >= 70 ? 'bg-warning' : 'bg-success') }}"
-                                 style="width: {{ $percent }}%"></div>
-                        </div>
-                        <div class="small {{ $application->isOverdue() ? 'text-danger fw-semibold' : 'text-muted' }}">
-                            @if ($application->isOverdue())
-                                Melebihi sasaran sebanyak {{ abs($application->daysRemaining()) }} hari.
-                            @else
-                                Baki {{ $application->daysRemaining() }} hari sebelum sasaran.
-                            @endif
-                        </div>
-                    @endif
-                </div>
-            </div>
+            @include('partials.processing-time', ['application' => $application])
 
             {{-- Status timeline (newest first) --}}
             <div class="card mb-3">

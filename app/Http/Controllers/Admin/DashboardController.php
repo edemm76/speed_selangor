@@ -8,7 +8,7 @@ use App\Enums\PermitType;
 use App\Enums\VendorStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Application;
-use App\Models\MeetingDecision;
+use App\Models\Meeting;
 use App\Models\Vendor;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -17,9 +17,9 @@ use Illuminate\View\View;
 /**
  * Administrator dashboard (thesis Table 3.12 "Administrator dashboard with notification preview"
  * and the Manage Report objective "view analytics"):
- * - key figures (total, in progress, overdue, average processing days, % within target, applicants)
+ * - key figures (total, in progress, upcoming meetings, decided, average processing days, applicants)
  * - work queue (what the officer has to do next)
- * - applications past the 14-day target
+ * - upcoming committee meetings (date, time, Pegawai Bertanggungjawab)
  * - charts: applications by status, by month, by permit type, meeting results
  * - notification preview
  */
@@ -28,7 +28,6 @@ class DashboardController extends Controller
     public function index(): View
     {
         $admin = Auth::guard('admin')->user();
-        $target = config('speed.target_days');
 
         // Number of applications per status (one query)
         $byStatus = Application::submitted()
@@ -45,10 +44,9 @@ class DashboardController extends Controller
         $stats = [
             'total' => $byStatus->sum(),
             'in_progress' => Application::inProgress()->count(),
-            'overdue' => Application::overdue()->count(),
+            'upcoming' => Meeting::pending()->where('meeting_at', '>=', now())->count(),
             'finished' => $finished->count(),
             'avg_days' => $days->isEmpty() ? null : round($days->avg(), 1),
-            'within_target' => $days->isEmpty() ? null : (int) round($days->filter(fn ($d) => $d <= $target)->count() / $days->count() * 100),
             'vendors' => Vendor::count(),
             'suspended_vendors' => Vendor::where('status', VendorStatus::Suspended)->count(),
         ];
@@ -58,15 +56,17 @@ class DashboardController extends Controller
             ['new', 'Permohonan baharu belum disemak', $byStatus[ApplicationStatus::Submitted->value] ?? 0, 'bi-inbox', 'warning'],
             ['resubmitted', 'Dihantar semula oleh pemohon', Application::resubmitted()->count(), 'bi-arrow-repeat', 'info'],
             ['waiting_vendor', 'Menunggu tindakan pemohon', $byStatus[ApplicationStatus::ActionRequired->value] ?? 0, 'bi-hourglass-split', 'danger'],
-            ['verified', 'Disahkan, menunggu keputusan mesyuarat', $byStatus[ApplicationStatus::Verified->value] ?? 0, 'bi-people', 'primary'],
+            ['scheduled', 'Mesyuarat dijadualkan, menunggu keputusan', $byStatus[ApplicationStatus::Scheduled->value] ?? 0, 'bi-calendar-check', 'primary'],
         ];
+        // Meetings already held without a recorded decision
+        $pastNoDecision = Meeting::pending()->where('meeting_at', '<', now())->count();
         $pending = ($byStatus[ApplicationStatus::Submitted->value] ?? 0) + ($byStatus[ApplicationStatus::UnderReview->value] ?? 0);
 
-        // Applications past the target, oldest first (most urgent on top)
-        $overdue = Application::overdue()
-            ->with(['vendor', 'statusHistories'])
-            ->orderBy('submitted_at')
-            ->take(5)
+        // Meetings waiting for a decision, nearest first (past ones without a decision come first)
+        $meetings = Meeting::pending()
+            ->with('application.vendor')
+            ->orderBy('meeting_at')
+            ->take(6)
             ->get();
 
         // Chart 1: by status (drafts excluded)
@@ -98,7 +98,7 @@ class DashboardController extends Controller
         $permitChart = collect(PermitType::cases())->map(fn ($p) => ['type' => $p, 'total' => (int) ($byPermit[$p->value] ?? 0)]);
 
         // Chart 4: meeting results
-        $byResult = MeetingDecision::selectRaw('result, count(*) as total')->groupBy('result')->pluck('total', 'result');
+        $byResult = Meeting::whereNotNull('result')->selectRaw('result, count(*) as total')->groupBy('result')->pluck('total', 'result');
         $meetingChart = collect(MeetingResult::cases())->map(fn ($r) => ['result' => $r, 'total' => (int) ($byResult[$r->value] ?? 0)]);
 
         // Notification preview
@@ -111,7 +111,7 @@ class DashboardController extends Controller
         $unread = $admin->userNotifications()->unread()->count();
 
         return view('admin.dashboard', compact(
-            'admin', 'stats', 'queue', 'pending', 'overdue',
+            'admin', 'stats', 'queue', 'pending', 'pastNoDecision', 'meetings',
             'statusChart', 'monthChart', 'permitChart', 'meetingChart',
             'notifications', 'unread'
         ));

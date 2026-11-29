@@ -91,7 +91,7 @@
                         <div class="ss-feature"><i class="bi bi-geo-alt"></i> Jejak Status Masa Nyata</div>
                     </div>
                     <div class="col-md-4">
-                        <div class="ss-feature"><i class="bi bi-stopwatch"></i> Sasaran {{ config('speed.target_days') }} Hari</div>
+                        <div class="ss-feature"><i class="bi bi-broadcast"></i> Jejak Status Secara Langsung</div>
                     </div>
                 </div>
             </div>

@@ -18,22 +18,28 @@ use Illuminate\View\View;
  * - verification page with a checklist of required information and documents [SSMS-REQ-401]
  * - choose an action [SSMS-REQ-402]:
  *     A1 Request Additional Info -> "Tindakan Diperlukan" [SSMS-REQ-403]
- *     A2 Forward Next Process    -> "Disahkan"            [SSMS-REQ-404]
+ *     A2 Forward Next Process    -> "Dalam Semakan" [SSMS-REQ-404]: the documents are verified, the
+ *        officer appoints the Pegawai Bertanggungjawab and schedules the committee meeting
  * - store the verification and update the application [SSMS-REQ-405]
  */
 class VerificationController extends Controller
 {
     /** Tabs of the queue (see tabQuery() for what each one shows) */
-    private const TABS = ['pending', 'new', 'resubmitted', 'waiting_vendor', 'verified'];
+    private const TABS = ['pending', 'new', 'resubmitted', 'waiting_vendor', 'scheduled'];
 
     /** Verification Queue */
     public function index(Request $request): View
     {
         $tab = in_array($request->query('tab'), self::TABS, true) ? $request->query('tab') : 'pending';
 
-        $applications = $this->tabQuery($tab)
-            ->with(['vendor', 'statusHistories'])
-            ->orderBy('submitted_at') // oldest first = most urgent on top
+        $query = $this->tabQuery($tab)->with(['vendor', 'statusHistories', 'meeting']);
+
+        // Scheduled meetings: nearest meeting first. Others: oldest submission first.
+        $query = $tab === 'scheduled'
+            ? $query->orderBy(\App\Models\Meeting::select('meeting_at')->whereColumn('meetings.application_id', 'applications.application_id'))
+            : $query->orderBy('submitted_at');
+
+        $applications = $query
             ->paginate(10)
             ->withQueryString();
 
@@ -81,7 +87,7 @@ class VerificationController extends Controller
         $required = $application->permit_type->requiredDocuments();
 
         $data = $request->validate([
-            'decision' => ['required', Rule::in([ApplicationStatus::ActionRequired->value, ApplicationStatus::Verified->value])],
+            'decision' => ['required', Rule::in([ApplicationStatus::ActionRequired->value, ApplicationStatus::Scheduled->value])],
             'info_ok' => ['nullable', 'boolean'],
             'docs_ok' => ['nullable', 'array'],
             'docs_ok.*' => [Rule::in(array_keys($required))],
@@ -101,13 +107,15 @@ class VerificationController extends Controller
             ->all();
         $notes = trim((string) ($data['notes'] ?? ''));
 
-        if ($decision === ApplicationStatus::Verified) {
+        $schedule = null;
+
+        if ($decision === ApplicationStatus::Scheduled) {
             // [A2] everything must be checked before forwarding
             if (! $infoOk || $problemDocs) {
                 return back()->withInput()
                     ->with('error', 'Permohonan hanya boleh disahkan apabila maklumat dan semua dokumen ditanda lengkap.');
             }
-            $remarks = $notes ?: 'Maklumat dan dokumen permohonan telah disemak dan disahkan. Dimajukan ke proses seterusnya.';
+            $schedule = MeetingController::validateSchedule($request);
         } else {
             // [A1] tell the applicant exactly what is wrong
             if ($infoOk && ! $problemDocs && $notes === '') {
@@ -129,7 +137,13 @@ class VerificationController extends Controller
 
         $adminId = Auth::guard('admin')->id();
 
-        DB::transaction(function () use ($application, $decision, $remarks, $adminId) {
+        DB::transaction(function () use ($application, $decision, &$remarks, $adminId, $schedule, $notes) {
+            if ($schedule) {
+                $meeting = $application->meeting()->create($schedule + ['scheduled_by_admin_id' => $adminId]);
+                $application->setRelation('meeting', $meeting);
+                $remarks = $meeting->scheduleLine() . ($notes !== '' ? ' Catatan: ' . $notes : '');
+            }
+
             $application->verifications()->create([
                 'verified_by_admin_id' => $adminId,
                 'decision' => $decision->value,
@@ -138,8 +152,8 @@ class VerificationController extends Controller
             $application->changeStatus($decision, $remarks, $adminId);
         });
 
-        $message = $decision === ApplicationStatus::Verified
-            ? 'Permohonan ' . $application->reference_no . ' telah disahkan dan dimajukan untuk keputusan.'
+        $message = $decision === ApplicationStatus::Scheduled
+            ? 'Permohonan ' . $application->reference_no . ' telah disahkan. Mesyuarat dijadualkan pada ' . $application->meeting->when() . ' dan pemohon telah dimaklumkan.'
             : 'Permintaan maklumat tambahan bagi ' . $application->reference_no . ' telah dihantar kepada pemohon.';
 
         return redirect()->route('admin.verifications.index')->with('success', $message);
@@ -154,7 +168,7 @@ class VerificationController extends Controller
             'new' => Application::where('current_status', ApplicationStatus::Submitted->value),
             'resubmitted' => Application::resubmitted(),
             'waiting_vendor' => Application::where('current_status', ApplicationStatus::ActionRequired->value),
-            'verified' => Application::where('current_status', ApplicationStatus::Verified->value),
+            'scheduled' => Application::where('current_status', ApplicationStatus::Scheduled->value),
         };
     }
 }

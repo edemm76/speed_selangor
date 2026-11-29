@@ -10,7 +10,6 @@
         'permit' => $filters['permit'] ?? null,
         'status' => $status,
     ]));
-    $target = config('speed.target_days');
 @endphp
 
 @section('content')
@@ -29,12 +28,6 @@
         <li class="nav-item">
             <a class="nav-link {{ $currentStatus === 'in_progress' ? 'active' : '' }}" href="{{ $tabUrl('in_progress') }}">
                 Sedang Diproses <span class="badge">{{ $inProgressCount }}</span>
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link {{ $currentStatus === 'overdue' ? 'active' : '' }}" href="{{ $tabUrl('overdue') }}">
-                <i class="bi bi-exclamation-circle text-danger"></i> Melebihi {{ $target }} Hari
-                <span class="badge">{{ $overdueCount }}</span>
             </a>
         </li>
         @foreach ($statuses as $status)
@@ -114,10 +107,11 @@
                             <td class="small text-nowrap">
                                 @if ($app->current_status->isFinal())
                                     <span class="text-muted">Selesai &middot; {{ $app->daysElapsed() }} hari</span>
-                                @elseif ($app->isOverdue())
-                                    <span class="text-danger fw-semibold"><i class="bi bi-exclamation-circle"></i> {{ $app->daysElapsed() }} hari</span>
                                 @else
-                                    {{ $app->daysElapsed() }} / {{ $target }} hari
+                                    {{ $app->daysElapsed() }} hari
+                                @endif
+                                @if ($app->meeting && ! $app->meeting->isDecided())
+                                    <div class="text-primary"><i class="bi bi-calendar-check"></i> Mesyuarat {{ $app->meeting->meeting_at->format('d/m/Y') }}</div>
                                 @endif
                             </td>
                             <td>{!! $app->current_status->badge() !!}</td>

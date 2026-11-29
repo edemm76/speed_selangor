@@ -438,6 +438,21 @@ a.stat-card:hover {
     flex-shrink: 0;
 }
 
+/* Date tile (upcoming meetings) */
+.ss-date-tile {
+    width: 48px;
+    flex-shrink: 0;
+    text-align: center;
+    border-radius: 10px;
+    background: #e8eefb;
+    color: var(--ss-navy);
+    padding: .3rem 0;
+    line-height: 1.1;
+}
+.ss-date-tile .d { display: block; font-size: 1.25rem; font-weight: 700; }
+.ss-date-tile .m { display: block; font-size: .7rem; text-transform: uppercase; }
+.ss-date-tile.is-past { background: var(--bs-danger-bg-subtle); color: var(--bs-danger); }
+
 /* Horizontal bar chart (applications by status) */
 .ss-hbar {
     display: flex;

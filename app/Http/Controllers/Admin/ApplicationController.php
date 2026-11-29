@@ -31,14 +31,14 @@ class ApplicationController extends Controller
 
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
-            // a status value, "in_progress" (not decided yet) or "overdue" (past the 14-day target)
-            'status' => ['nullable', Rule::in($statuses->map->value->push('in_progress', 'overdue')->all())],
+            // a status value, or "in_progress" (not decided yet)
+            'status' => ['nullable', Rule::in($statuses->map->value->push('in_progress')->all())],
             'permit' => ['nullable', Rule::enum(PermitType::class)],
         ]);
 
         $applications = Application::query()
             ->submitted() // officers never see drafts
-            ->with(['vendor', 'statusHistories'])
+            ->with(['vendor', 'statusHistories', 'meeting'])
             // Search reference no, project title, applicant name / company / IC / SSM
             ->when($filters['q'] ?? null, function ($query, $q) {
                 $like = '%' . $q . '%';
@@ -53,15 +53,12 @@ class ApplicationController extends Controller
                 });
             })
             ->when($filters['status'] ?? null, function ($query, $status) {
-                match ($status) {
-                    'overdue' => $query->overdue(),
-                    'in_progress' => $query->inProgress(),
-                    default => $query->where('current_status', $status),
-                };
+                $status === 'in_progress'
+                    ? $query->inProgress()
+                    : $query->where('current_status', $status);
             })
             ->when($filters['permit'] ?? null, fn ($query, $permit) => $query->where('permit_type', $permit))
-            // Overdue list: oldest first (most urgent on top). Otherwise newest first.
-            ->orderBy('submitted_at', ($filters['status'] ?? null) === 'overdue' ? 'asc' : 'desc')
+            ->orderBy('submitted_at', 'desc')
             ->paginate(10)
             ->withQueryString();
 
@@ -78,7 +75,6 @@ class ApplicationController extends Controller
             'counts' => $counts,
             'total' => $counts->sum(),
             'inProgressCount' => Application::inProgress()->count(),
-            'overdueCount' => Application::overdue()->count(),
         ]);
     }
 
@@ -88,7 +84,7 @@ class ApplicationController extends Controller
         // Drafts are private to the applicant
         abort_if($application->current_status === ApplicationStatus::Draft, 404);
 
-        $application->load(['vendor', 'documents', 'statusHistories.admin', 'verifications.admin', 'meetingDecision.recordedBy', 'reports.admin']);
+        $application->load(['vendor', 'documents', 'statusHistories.admin', 'verifications.admin', 'meeting.recordedBy', 'reports.admin']);
 
         return view('admin.applications.show', compact('application'));
     }
@@ -112,7 +108,7 @@ class ApplicationController extends Controller
             ],
         ], [
             'status.required' => 'Sila pilih status baharu.',
-            'status.in' => 'Status yang dipilih tidak dibenarkan di sini. Pengesahan dibuat melalui halaman Semakan dan keputusan melalui Rekod Keputusan Mesyuarat.',
+            'status.in' => 'Status yang dipilih tidak dibenarkan di sini. Pengesahan dan jadual mesyuarat dibuat melalui halaman Semakan, dan keputusan melalui Rekod Keputusan.',
             'remarks.required' => 'Sila tulis catatan supaya pemohon tahu sebabnya.',
             'remarks.max' => 'Catatan terlalu panjang (maksimum 1000 aksara).',
         ]);
@@ -125,7 +121,7 @@ class ApplicationController extends Controller
             $application->changeStatus($status, $remarks, $adminId);
 
             // Verification decisions are also recorded in the verifications table
-            if (in_array($status, [ApplicationStatus::ActionRequired, ApplicationStatus::Verified])) {
+            if ($status === ApplicationStatus::ActionRequired) {
                 $application->verifications()->create([
                     'verified_by_admin_id' => $adminId,
                     'decision' => $status->value,
@@ -153,8 +149,7 @@ class ApplicationController extends Controller
     private function defaultRemark(ApplicationStatus $status): string
     {
         return match ($status) {
-            ApplicationStatus::UnderReview => 'Permohonan sedang disemak oleh pegawai.',
-            ApplicationStatus::Verified => 'Maklumat permohonan telah disahkan.',
+            ApplicationStatus::UnderReview => 'Dokumen permohonan sedang disemak oleh pegawai.',
             ApplicationStatus::Approved => 'Permohonan diluluskan.',
             default => $status->label() . '.',
         };

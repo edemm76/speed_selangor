@@ -2,7 +2,7 @@
 
 @php
     $vendor = $application->vendor;
-    $verification = $application->verifications->firstWhere('decision', \App\Enums\ApplicationStatus::Verified);
+    $meeting = $application->meeting;
     $selected = old('result');
 @endphp
 
@@ -24,63 +24,42 @@
         <p class="text-muted mb-0">{{ $application->reference_no }} &middot; {{ $application->project_title }} &middot; {{ $vendor->displayName() }}</p>
     </div>
 
-    <div class="alert alert-info small">
-        <i class="bi bi-info-circle"></i>
-        Permohonan ini telah disahkan
-        @if ($verification)
-            oleh <strong>{{ $verification->admin?->name }}</strong> pada {{ $verification->created_at->format('d/m/Y') }}
-        @endif
-        dan dibawa ke mesyuarat untuk pertimbangan. Rekod keputusan mesyuarat di bawah.
-        Pemohon akan dimaklumkan secara automatik.
-    </div>
+    @if ($meeting->meeting_at->isFuture())
+        <div class="alert alert-warning small">
+            <i class="bi bi-exclamation-triangle"></i>
+            Mesyuarat ini dijadualkan pada <strong>{{ $meeting->when() }}</strong> (belum berlangsung).
+            Rekod keputusan hanya selepas mesyuarat diadakan, atau <a href="{{ route('admin.meetings.reschedule', $application) }}">tukar tarikh mesyuarat</a>.
+        </div>
+    @endif
 
     <form method="POST" action="{{ route('admin.meetings.store', $application) }}" enctype="multipart/form-data" id="meeting-form">
         @csrf
         <div class="row g-3">
             <div class="col-lg-8">
-                {{-- 1. Meeting --}}
+                {{-- 1. Meeting (from the schedule) --}}
                 <div class="card mb-3">
-                    <div class="card-header">1. Maklumat Mesyuarat</div>
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span>1. Maklumat Mesyuarat</span>
+                        <a href="{{ route('admin.meetings.reschedule', $application) }}" class="small fw-normal"><i class="bi bi-calendar-event"></i> Tukar tarikh</a>
+                    </div>
                     <div class="card-body">
-                        <div class="row g-3">
-                            <div class="col-md-8">
-                                <label for="meeting_title" class="form-label">Nama / Bil. Mesyuarat <span class="text-danger">*</span></label>
-                                <input type="text" name="meeting_title" id="meeting_title" maxlength="255"
-                                       value="{{ old('meeting_title') }}" placeholder="Contoh: {{ config('speed.meeting.title_example') }}"
-                                       class="form-control @error('meeting_title') is-invalid @enderror">
-                                @error('meeting_title') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                            </div>
-                            <div class="col-md-4">
-                                <label for="meeting_date" class="form-label">Tarikh Mesyuarat <span class="text-danger">*</span></label>
-                                <input type="date" name="meeting_date" id="meeting_date" max="{{ now()->toDateString() }}"
-                                       min="{{ $application->submitted_at->toDateString() }}"
-                                       value="{{ old('meeting_date', now()->toDateString()) }}"
-                                       class="form-control @error('meeting_date') is-invalid @enderror">
-                                @error('meeting_date') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                            </div>
-                            <div class="col-12">
-                                <label for="department" class="form-label">Jabatan yang Mengendalikan Mesyuarat <span class="text-danger">*</span></label>
-                                <input type="text" name="department" id="department" maxlength="255"
-                                       value="{{ old('department', config('speed.meeting.department')) }}"
-                                       class="form-control @error('department') is-invalid @enderror">
-                                @error('department') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                            </div>
-                        </div>
+                        <dl class="row mb-0">
+                            <dt class="col-sm-4 text-muted fw-normal">Mesyuarat</dt>
+                            <dd class="col-sm-8">{{ $meeting->meeting_title }}</dd>
+                            <dt class="col-sm-4 text-muted fw-normal">Tarikh &amp; Masa</dt>
+                            <dd class="col-sm-8">{{ $meeting->when() }}</dd>
+                            <dt class="col-sm-4 text-muted fw-normal">Jabatan</dt>
+                            <dd class="col-sm-8">{{ $meeting->department }}</dd>
+                            <dt class="col-sm-4 text-muted fw-normal">Pegawai Bertanggungjawab</dt>
+                            <dd class="col-sm-8 mb-0">{{ $meeting->officer() }}</dd>
+                        </dl>
                     </div>
                 </div>
 
-                {{-- 2. People --}}
+                {{-- 2. Approver --}}
                 <div class="card mb-3">
-                    <div class="card-header">2. Pegawai Terlibat</div>
+                    <div class="card-header">2. Pelulus</div>
                     <div class="card-body">
-                        <div class="mb-3">
-                            <label for="checked_by" class="form-label">Disemak Oleh (nama dan jawatan) <span class="text-danger">*</span></label>
-                            <textarea name="checked_by" id="checked_by" rows="2" maxlength="1000"
-                                      class="form-control @error('checked_by') is-invalid @enderror"
-                                      placeholder="Contoh: En. Ahmad bin Ali (Penolong Pegawai Perancang Bandar)">{{ old('checked_by') }}</textarea>
-                            <div class="form-text">Pegawai yang menyemak dokumen permohonan. Asingkan dengan koma jika lebih daripada seorang.</div>
-                            @error('checked_by') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        </div>
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label for="approver_name" class="form-label">Diputuskan / Diluluskan Oleh <span class="text-danger">*</span></label>
@@ -115,7 +94,7 @@
                         <label for="minutes_file" class="form-label">Fail Minit Mesyuarat (PDF) <span class="text-danger">*</span></label>
                         <input type="file" name="minutes_file" id="minutes_file" accept=".pdf"
                                class="form-control @error('minutes_file') is-invalid @enderror">
-                        <div class="form-text"><i class="bi bi-lock"></i> Fail minit hanya boleh dilihat oleh pegawai, tidak dipaparkan kepada pemohon.</div>
+                        <div class="form-text"><i class="bi bi-download"></i> Pemohon boleh memuat turun fail minit ini daripada halaman permohonan mereka.</div>
                         @error('minutes_file') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
                 </div>

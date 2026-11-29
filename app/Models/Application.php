@@ -70,10 +70,10 @@ class Application extends Model
             ->latest('generated_at');
     }
 
-    /** Committee meeting decision (recorded after the application is verified) */
-    public function meetingDecision(): HasOne
+    /** Committee meeting: appointed Pegawai + schedule, then the decision */
+    public function meeting(): HasOne
     {
-        return $this->hasOne(MeetingDecision::class, 'application_id', 'application_id');
+        return $this->hasOne(Meeting::class, 'application_id', 'application_id');
     }
 
     public function userNotifications(): HasMany
@@ -97,13 +97,6 @@ class Application extends Model
             ApplicationStatus::Approved->value,
             ApplicationStatus::Rejected->value,
         ]);
-    }
-
-    /** In progress and older than the Speed Selangor target (default 14 days) */
-    public function scopeOverdue(Builder $query): Builder
-    {
-        return $query->inProgress()
-            ->where('submitted_at', '<', now()->subDays(config('speed.target_days')));
     }
 
     /**
@@ -180,20 +173,6 @@ class Application extends Model
         }
 
         return (int) $this->submitted_at->diffInDays($this->decidedAt() ?? now());
-    }
-
-    /** Days left before the target (negative = overdue) */
-    public function daysRemaining(): int
-    {
-        return config('speed.target_days') - $this->daysElapsed();
-    }
-
-    public function isOverdue(): bool
-    {
-        return $this->submitted_at !== null
-            && ! $this->current_status->isFinal()
-            && $this->current_status !== ApplicationStatus::Draft
-            && $this->daysElapsed() > config('speed.target_days');
     }
 
     /** When the officer last asked for more information (null if never) */

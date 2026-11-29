@@ -29,8 +29,7 @@ class Notifier
                 self::toAdmins($application, 'Permohonan Baharu',
                     "Permohonan baharu {$ref} ({$application->permit_type->label()}) telah dihantar oleh {$vendorName}. Sila mulakan semakan.");
                 self::toVendor($application, 'Permohonan Berjaya Dihantar',
-                    "Permohonan {$ref} bagi \"{$application->project_title}\" telah berjaya dihantar. Sasaran pemprosesan ialah "
-                    . config('speed.target_days') . ' hari. Anda akan dimaklumkan setiap kali status permohonan dikemas kini.');
+                    "Permohonan {$ref} bagi \"{$application->project_title}\" telah berjaya dihantar. Anda akan dimaklumkan setiap kali status permohonan dikemas kini.");
             } elseif ($status === ApplicationStatus::UnderReview) {
                 self::toAdmins($application, 'Permohonan Dihantar Semula',
                     "Permohonan {$ref} telah dikemas kini dan dihantar semula oleh {$vendorName}. Sila semak semula di menu Semakan.");
@@ -39,28 +38,39 @@ class Notifier
             return;
         }
 
+        $meeting = $application->meeting;
+
+        // ---- Documents verified, Pegawai appointed and meeting scheduled ----
+        if ($status === ApplicationStatus::Scheduled && $meeting) {
+            self::toVendor($application, 'Mesyuarat Dijadualkan', self::scheduleMessage($application, $meeting,
+                "Dokumen permohonan {$ref} (\"{$application->project_title}\") telah disemak dan disahkan lengkap. "
+                . 'Permohonan anda kini Dalam Semakan dan akan dibawa ke mesyuarat berikut:'));
+
+            return;
+        }
+
         // ---- Final decision from the committee meeting -> full details to the applicant ----
-        $decision = $status->isFinal() ? $application->meetingDecision : null;
-        if ($decision) {
-            $title = match ($decision->result) {
+        if ($status->isFinal() && $meeting?->isDecided()) {
+            $title = match ($meeting->result) {
                 \App\Enums\MeetingResult::Lulus => 'Permohonan Diluluskan',
                 \App\Enums\MeetingResult::LulusDenganPindaan => 'Permohonan Diluluskan dengan Pindaan',
                 \App\Enums\MeetingResult::Ditolak => 'Permohonan Ditolak',
             };
 
             $message = "Keputusan bagi permohonan {$ref} (\"{$application->project_title}\") telah dibuat dalam "
-                . "{$decision->meeting_title} pada {$decision->meeting_date->format('d/m/Y')}.\n\n"
-                . "Keputusan: {$decision->result->label()}\n"
-                . "Jabatan: {$decision->department}\n"
-                . "Disemak oleh: {$decision->checked_by}\n"
-                . "Diputuskan oleh: {$decision->approver()}";
+                . "{$meeting->meeting_title} pada {$meeting->meeting_at->format('d/m/Y')}.\n\n"
+                . "Keputusan: {$meeting->result->label()}\n"
+                . "Jabatan: {$meeting->department}\n"
+                . "Pegawai Bertanggungjawab: {$meeting->officer()}\n"
+                . "Diputuskan oleh: {$meeting->approver()}";
 
-            if ($decision->amendments) {
-                $message .= "\n\nPindaan yang perlu dibuat: {$decision->amendments}";
+            if ($meeting->amendments) {
+                $message .= "\n\nPindaan yang perlu dibuat: {$meeting->amendments}";
             }
-            if ($decision->reason) {
-                $message .= "\n\nSebab penolakan: {$decision->reason}";
+            if ($meeting->reason) {
+                $message .= "\n\nSebab penolakan: {$meeting->reason}";
             }
+            $message .= "\n\nRingkasan minit dan fail minit mesyuarat boleh dilihat pada halaman permohonan.";
 
             self::toVendor($application, $title, $message);
 
@@ -69,9 +79,8 @@ class Notifier
 
         // ---- Changes made by an officer -> tell the applicant ----
         $title = match ($status) {
-            ApplicationStatus::UnderReview => 'Permohonan Sedang Disemak',
+            ApplicationStatus::UnderReview => 'Dokumen Sedang Disemak',
             ApplicationStatus::ActionRequired => 'Tindakan Diperlukan',
-            ApplicationStatus::Verified => 'Permohonan Disahkan',
             ApplicationStatus::Approved => 'Permohonan Diluluskan',
             ApplicationStatus::Rejected => 'Permohonan Ditolak',
             default => 'Status Permohonan Dikemas Kini',
@@ -90,6 +99,25 @@ class Notifier
         }
 
         self::toVendor($application, $title, $message);
+    }
+
+    /** The officer changed the meeting date/time -> tell the applicant again */
+    public static function meetingRescheduled(Application $application, \App\Models\Meeting $meeting, string $oldWhen): void
+    {
+        self::toVendor($application, 'Tarikh Mesyuarat Ditukar', self::scheduleMessage($application, $meeting,
+            "Tarikh mesyuarat bagi permohonan {$application->reference_no} (\"{$application->project_title}\") telah ditukar "
+            . "(sebelum ini: {$oldWhen}). Butiran terkini:"));
+    }
+
+    /** Meeting details block used in the applicant's notifications */
+    private static function scheduleMessage(Application $application, \App\Models\Meeting $meeting, string $intro): string
+    {
+        return $intro . "\n\n"
+            . "Mesyuarat: {$meeting->meeting_title}\n"
+            . "Tarikh & masa: {$meeting->when()}\n"
+            . "Jabatan: {$meeting->department}\n"
+            . "Pegawai Bertanggungjawab: {$meeting->officer()}\n\n"
+            . 'Anda akan dimaklumkan sebaik sahaja keputusan mesyuarat dibuat.';
     }
 
     /** Send one notification to the applicant who owns the application */

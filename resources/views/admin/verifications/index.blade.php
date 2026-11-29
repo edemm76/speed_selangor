@@ -3,13 +3,13 @@
 @section('title', 'Semakan Permohonan')
 
 @php
-    $target = config('speed.target_days');
+    $isMeetingTab = $tab === 'scheduled';
     $tabs = [
         'pending' => ['Perlu Disemak', 'bi-inbox'],
         'new' => ['Baharu', 'bi-stars'],
         'resubmitted' => ['Dihantar Semula', 'bi-arrow-repeat'],
         'waiting_vendor' => ['Menunggu Pemohon', 'bi-hourglass-split'],
-        'verified' => ['Menunggu Keputusan', 'bi-patch-check'],
+        'scheduled' => ['Mesyuarat Dijadualkan', 'bi-calendar-check'],
     ];
 @endphp
 
@@ -17,7 +17,7 @@
     <div class="mb-4">
         <h1 class="h3 mb-0">Semakan Permohonan</h1>
         <p class="text-muted mb-0">
-            Permohonan yang menunggu pengesahan. Permohonan paling lama dipaparkan di atas supaya diutamakan.
+            Semak dokumen permohonan, lantik Pegawai Bertanggungjawab dan jadualkan mesyuarat. Permohonan paling lama dipaparkan di atas.
         </p>
     </div>
 
@@ -34,8 +34,8 @@
 
     @if ($tab === 'waiting_vendor')
         <p class="small text-muted"><i class="bi bi-info-circle"></i> Permohonan ini sedang menunggu pemohon mengemukakan maklumat tambahan. Ia akan kembali ke tab <strong>Dihantar Semula</strong> apabila pemohon menghantar semula.</p>
-    @elseif ($tab === 'verified')
-        <p class="small text-muted"><i class="bi bi-info-circle"></i> Permohonan ini telah disahkan dan dibawa ke mesyuarat. Selepas mesyuarat, klik <strong>Rekod Keputusan</strong> untuk merekod keputusan (Lulus / Lulus dengan Pindaan / Ditolak).</p>
+    @elseif ($isMeetingTab)
+        <p class="small text-muted"><i class="bi bi-info-circle"></i> Dokumen telah disahkan dan mesyuarat telah dijadualkan (mesyuarat paling hampir di atas). Selepas mesyuarat, klik <strong>Rekod Keputusan</strong> (Lulus / Lulus dengan Pindaan / Ditolak).</p>
     @endif
 
     <div class="card">
@@ -47,7 +47,7 @@
                         <th>Pemohon</th>
                         <th>Tajuk Projek</th>
                         <th>Jenis Permit</th>
-                        <th>Tempoh</th>
+                        <th>{{ $isMeetingTab ? 'Mesyuarat' : 'Tempoh' }}</th>
                         <th>Status</th>
                         <th class="text-end pe-4">Tindakan</th>
                     </tr>
@@ -68,11 +68,18 @@
                             </td>
                             <td>{{ $app->project_title }}</td>
                             <td class="small text-nowrap">{{ $app->permit_type->label() }}</td>
-                            <td class="small text-nowrap">
-                                @if ($app->isOverdue())
-                                    <span class="text-danger fw-semibold"><i class="bi bi-exclamation-circle"></i> {{ $app->daysElapsed() }} hari</span>
+                            <td class="small">
+                                @if ($app->meeting && $status === \App\Enums\ApplicationStatus::Scheduled)
+                                    @php $m = $app->meeting; @endphp
+                                    <div class="text-nowrap fw-semibold {{ $m->isPastWithoutDecision() ? 'text-danger' : '' }}">
+                                        <i class="bi bi-calendar-event"></i> {{ $m->meeting_at->format('d/m/Y, g:i a') }}
+                                    </div>
+                                    <div class="text-muted">{{ $m->officer_name }}</div>
+                                    @if ($m->isPastWithoutDecision())
+                                        <div class="text-danger">Mesyuarat telah berlalu, sila rekod keputusan</div>
+                                    @endif
                                 @else
-                                    {{ $app->daysElapsed() }} / {{ $target }} hari
+                                    <span class="text-nowrap">{{ $app->daysElapsed() }} hari</span>
                                 @endif
                             </td>
                             <td>
@@ -83,7 +90,7 @@
                             </td>
                             <td class="text-end pe-4 text-nowrap">
                                 @if ($status === \App\Enums\ApplicationStatus::Submitted)
-                                    {{-- Start the review: status becomes "Dalam Semakan" --}}
+                                    {{-- Start the review: status becomes "Semakan Dokumen" --}}
                                     <form method="POST" action="{{ route('admin.verifications.start', $app) }}" class="d-inline">
                                         @csrf
                                         <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-play-fill"></i> Mula Semak</button>
@@ -92,9 +99,12 @@
                                     <a href="{{ route('admin.verifications.show', $app) }}" class="btn btn-primary btn-sm">
                                         <i class="bi bi-clipboard-check"></i> Semak
                                     </a>
-                                @elseif ($status === \App\Enums\ApplicationStatus::Verified)
+                                @elseif ($status === \App\Enums\ApplicationStatus::Scheduled)
+                                    <a href="{{ route('admin.meetings.reschedule', $app) }}" class="btn btn-outline-navy btn-sm" title="Tukar tarikh mesyuarat" aria-label="Tukar tarikh mesyuarat {{ $app->reference_no }}">
+                                        <i class="bi bi-calendar-event"></i>
+                                    </a>
                                     <a href="{{ route('admin.meetings.create', $app) }}" class="btn btn-primary btn-sm">
-                                        <i class="bi bi-people"></i> Rekod Keputusan
+                                        <i class="bi bi-award"></i> Rekod Keputusan
                                     </a>
                                 @else
                                     <a href="{{ route('admin.applications.show', $app) }}" class="btn btn-outline-navy btn-sm">

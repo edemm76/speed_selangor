@@ -13,10 +13,6 @@ return [
     'full_name' => 'Sistem Pengurusan Speed Selangor',
     'council' => env('SPEED_COUNCIL', 'Majlis Perbandaran Kuala Selangor'),
 
-    // Speed Selangor processing target (days). Applications older than this
-    // (since submission) and not yet finished are counted as "overdue".
-    'target_days' => (int) env('SPEED_TARGET_DAYS', 14),
-
     // Prefix for generated reference numbers, e.g. SS-2026-0001
     'reference_prefix' => 'SS',
 
@@ -24,6 +20,14 @@ return [
     'meeting' => [
         'department' => env('SPEED_MEETING_DEPARTMENT', 'Jabatan Perancang Bandar'),
         'title_example' => 'Mesyuarat Jawatankuasa OSC Bil. 1/' . date('Y'),
+        'officer_position_example' => 'Penolong Pegawai Perancang Bandar',
+    ],
+
+    // Site location must be inside Selangor (checked on submit)
+    'location' => [
+        'lat' => [2.5, 3.9],
+        'lng' => [100.7, 102.0],
+        'center' => [3.3405, 101.2504], // Kuala Selangor
     ],
 
     // Uploaded documents

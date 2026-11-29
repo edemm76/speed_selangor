@@ -33,6 +33,14 @@ class DashboardController extends Controller
             ->latest('updated_at')
             ->get();
 
+        // Applications with a scheduled committee meeting (stage 2)
+        $scheduled = $vendor->applications()
+            ->where('current_status', ApplicationStatus::Scheduled)
+            ->with('meeting')
+            ->get()
+            ->filter(fn ($a) => $a->meeting)
+            ->sortBy(fn ($a) => $a->meeting->meeting_at);
+
         $drafts = $vendor->applications()
             ->where('current_status', ApplicationStatus::Draft)
             ->latest('updated_at')
@@ -42,7 +50,7 @@ class DashboardController extends Controller
         // Latest submitted applications
         $latest = $vendor->applications()
             ->submitted()
-            ->with('statusHistories')
+            ->with(['statusHistories', 'meeting'])
             ->latest('updated_at')
             ->take(5)
             ->get();
@@ -62,6 +70,11 @@ class DashboardController extends Controller
             'counts' => $counts,
             'total' => $byStatus->sum() - ($byStatus[ApplicationStatus::Draft->value] ?? 0),
             'actionNeeded' => $actionNeeded,
+            'scheduled' => $scheduled,
+            'decidedSplit' => [
+                'approved' => $byStatus[ApplicationStatus::Approved->value] ?? 0,
+                'rejected' => $byStatus[ApplicationStatus::Rejected->value] ?? 0,
+            ],
             'drafts' => $drafts,
             'latest' => $latest,
             'notifications' => $notifications,

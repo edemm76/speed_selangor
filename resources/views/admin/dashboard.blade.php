@@ -3,7 +3,6 @@
 @section('title', 'Papan Pemuka Pentadbir')
 
 @php
-    $target = config('speed.target_days');
     $statusMax = max(1, $statusChart->max('total'));
     $monthMax = max(1, $monthChart->max(fn ($m) => max($m['received'], $m['done'])));
     $permitTotal = max(1, $permitChart->sum('total'));
@@ -53,28 +52,31 @@
             </a>
         </div>
         <div class="col">
-            <a href="{{ route('admin.applications.index', ['status' => 'overdue']) }}" class="card stat-card h-100">
+            <a href="{{ route('admin.verifications.index', ['tab' => 'scheduled']) }}" class="card stat-card h-100">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between text-muted small">Melebihi {{ $target }} Hari <i class="bi bi-alarm text-danger"></i></div>
-                    <div class="stat-value {{ $stats['overdue'] ? 'text-danger' : '' }}">{{ $stats['overdue'] }}</div>
+                    <div class="d-flex justify-content-between text-muted small">Mesyuarat Akan Datang <i class="bi bi-calendar-check text-primary"></i></div>
+                    <div class="stat-value">{{ $stats['upcoming'] }}</div>
+                    @if ($pastNoDecision)
+                        <div class="small text-danger">{{ $pastNoDecision }} belum rekod keputusan</div>
+                    @endif
                 </div>
             </a>
         </div>
         <div class="col">
             <div class="card stat-card h-100">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between text-muted small">Purata Tempoh Proses <i class="bi bi-speedometer2 text-primary"></i></div>
-                    <div class="stat-value">{{ $stats['avg_days'] ?? '–' }} <span class="fs-6 fw-semibold text-muted">hari</span></div>
-                    <div class="small text-muted">{{ $stats['finished'] }} permohonan selesai</div>
+                    <div class="d-flex justify-content-between text-muted small">Keputusan Dibuat <i class="bi bi-award text-success"></i></div>
+                    <div class="stat-value">{{ $stats['finished'] }}</div>
+                    <div class="small text-muted">Diluluskan / ditolak</div>
                 </div>
             </div>
         </div>
         <div class="col">
             <div class="card stat-card h-100">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between text-muted small">Selesai Dalam {{ $target }} Hari <i class="bi bi-check2-circle text-success"></i></div>
-                    <div class="stat-value {{ ($stats['within_target'] ?? 100) < 80 ? 'text-danger' : 'text-success' }}">{{ $stats['within_target'] ?? '–' }}<span class="fs-6 fw-semibold">%</span></div>
-                    <div class="small text-muted">Sasaran Speed Selangor</div>
+                    <div class="d-flex justify-content-between text-muted small">Purata Tempoh Proses <i class="bi bi-speedometer2 text-primary"></i></div>
+                    <div class="stat-value">{{ $stats['avg_days'] ?? '–' }} <span class="fs-6 fw-semibold text-muted">hari</span></div>
+                    <div class="small text-muted">Dihantar hingga keputusan</div>
                 </div>
             </div>
         </div>
@@ -108,54 +110,55 @@
                             <span class="fs-5 fw-bold {{ $count ? '' : 'text-muted' }}">{{ $count }}</span>
                         </a>
                     @endforeach
+                    @if ($pastNoDecision)
+                        <a href="{{ route('admin.verifications.index', ['tab' => 'scheduled']) }}"
+                           class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3 bg-danger-subtle">
+                            <span class="ss-queue-icon bg-danger text-white"><i class="bi bi-alarm"></i></span>
+                            <span class="flex-grow-1">Mesyuarat telah berlalu, keputusan belum direkod</span>
+                            <span class="fs-5 fw-bold text-danger">{{ $pastNoDecision }}</span>
+                        </a>
+                    @endif
                 </div>
             </div>
         </div>
 
-        {{-- Applications past the target --}}
+        {{-- Upcoming committee meetings --}}
         <div class="col-xl-7">
             <div class="card h-100">
                 <div class="card-header d-flex justify-content-between align-items-center">
-                    <span><i class="bi bi-alarm text-danger"></i> Melebihi {{ $target }} Hari</span>
-                    <a href="{{ route('admin.applications.index', ['status' => 'overdue']) }}" class="small fw-normal">Lihat semua <i class="bi bi-chevron-right"></i></a>
+                    <span><i class="bi bi-calendar-check text-primary"></i> Mesyuarat Akan Datang</span>
+                    <a href="{{ route('admin.verifications.index', ['tab' => 'scheduled']) }}" class="small fw-normal">Lihat semua <i class="bi bi-chevron-right"></i></a>
                 </div>
-                @if ($overdue->isEmpty())
+                @if ($meetings->isEmpty())
                     <div class="card-body text-center text-muted py-5">
-                        <i class="bi bi-emoji-smile display-6"></i>
-                        <p class="mt-2 mb-0">Tiada permohonan melebihi {{ $target }} hari. Syabas!</p>
+                        <i class="bi bi-calendar2 display-6"></i>
+                        <p class="mt-2 mb-0">Tiada mesyuarat dijadualkan.</p>
                     </div>
                 @else
-                    <div class="table-responsive">
-                        <table class="table align-middle mb-0">
-                            <thead>
-                                <tr>
-                                    <th>No. Rujukan</th>
-                                    <th>Pemohon</th>
-                                    <th>Status</th>
-                                    <th>Tempoh</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($overdue as $app)
-                                    <tr>
-                                        <td class="fw-semibold text-nowrap">{{ $app->reference_no }}</td>
-                                        <td>
-                                            {{ $app->vendor->displayName() }}
-                                            <div class="small text-muted">{{ $app->permit_type->label() }}</div>
-                                        </td>
-                                        <td>{!! $app->current_status->badge() !!}</td>
-                                        <td class="text-danger fw-semibold text-nowrap small">
-                                            {{ $app->daysElapsed() }} hari
-                                            <div class="fw-normal">lewat {{ $app->daysElapsed() - $target }} hari</div>
-                                        </td>
-                                        <td class="text-end">
-                                            <a href="{{ route('admin.applications.show', $app) }}" class="btn btn-sm btn-outline-navy">Buka</a>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
+                    <div class="list-group list-group-flush">
+                        @foreach ($meetings as $m)
+                            @php $past = $m->isPastWithoutDecision(); @endphp
+                            <a href="{{ route('admin.applications.show', $m->application) }}"
+                               class="list-group-item list-group-item-action d-flex gap-3 align-items-center py-3">
+                                <span class="ss-date-tile {{ $past ? 'is-past' : '' }}">
+                                    <span class="d">{{ $m->meeting_at->format('j') }}</span>
+                                    <span class="m">{{ $m->meeting_at->locale('ms')->translatedFormat('M') }}</span>
+                                </span>
+                                <span class="flex-grow-1" style="min-width: 0">
+                                    <span class="d-block fw-semibold">{{ $m->application->reference_no }} &middot; {{ $m->meeting_title }}</span>
+                                    <span class="d-block small text-muted text-truncate">{{ $m->application->project_title }}</span>
+                                    <span class="d-block small"><i class="bi bi-person-badge"></i> {{ $m->officer_name }} &middot; {{ $m->officer_position }}</span>
+                                </span>
+                                <span class="text-end small text-nowrap">
+                                    <span class="d-block fw-semibold {{ $past ? 'text-danger' : '' }}">{{ $m->meeting_at->format('g:i a') }}</span>
+                                    @if ($past)
+                                        <span class="badge bg-danger">Rekod keputusan</span>
+                                    @else
+                                        <span class="text-muted">{{ $m->meeting_at->locale('ms')->diffForHumans() }}</span>
+                                    @endif
+                                </span>
+                            </a>
+                        @endforeach
                     </div>
                 @endif
             </div>

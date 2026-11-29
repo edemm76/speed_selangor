@@ -3,13 +3,12 @@
 @section('title', 'Papan Pemuka')
 
 @php
-    $target = config('speed.target_days');
     $cards = [
         ['all', 'Jumlah Permohonan', $total, 'dark', 'bi-folder2-open'],
-        ['in_progress', $groups['in_progress'][0], $counts['in_progress'], 'info', 'bi-hourglass-split'],
+        ['submitted', $groups['submitted'][0], $counts['submitted'], 'warning', 'bi-send'],
         ['action_required', $groups['action_required'][0], $counts['action_required'], 'danger', 'bi-exclamation-triangle'],
-        ['approved', $groups['approved'][0], $counts['approved'], 'success', 'bi-award'],
-        ['rejected', $groups['rejected'][0], $counts['rejected'], 'dark', 'bi-x-circle'],
+        ['scheduled', $groups['scheduled'][0], $counts['scheduled'], 'primary', 'bi-calendar-check'],
+        ['decided', $groups['decided'][0], $counts['decided'], 'success', 'bi-award'],
     ];
 @endphp
 
@@ -49,6 +48,17 @@
         </div>
     @endforeach
 
+    {{-- Applications with a scheduled meeting --}}
+    @foreach ($scheduled as $app)
+        <div class="alert alert-primary d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+            <div>
+                <div class="fw-semibold"><i class="bi bi-calendar-check"></i> {{ $app->reference_no }} akan dibawa ke mesyuarat</div>
+                <div class="small">{{ $app->meeting->meeting_title }} &middot; {{ $app->meeting->when() }} &middot; Pegawai: {{ $app->meeting->officer_name }}</div>
+            </div>
+            <a href="{{ route('vendor.applications.show', $app) }}" class="btn btn-primary btn-sm text-nowrap">Lihat Butiran</a>
+        </div>
+    @endforeach
+
     {{-- Status cards: each opens the matching list --}}
     <div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
         @foreach ($cards as [$key, $label, $value, $color, $icon])
@@ -59,7 +69,10 @@
                         <div class="d-flex justify-content-between text-muted small">
                             {{ $label }} <i class="bi {{ $icon }} text-{{ $color }}"></i>
                         </div>
-                        <div class="stat-value {{ in_array($key, ['action_required', 'approved']) && $value ? 'text-' . $color : '' }}">{{ $value }}</div>
+                        <div class="stat-value {{ in_array($key, ['action_required', 'decided']) && $value ? 'text-' . $color : '' }}">{{ $value }}</div>
+                        @if ($key === 'decided' && $value)
+                            <div class="small text-muted">{{ $decidedSplit['approved'] }} lulus &middot; {{ $decidedSplit['rejected'] }} ditolak</div>
+                        @endif
                     </div>
                 </a>
             </div>
@@ -104,10 +117,8 @@
                                         <td class="small text-nowrap">
                                             @if ($app->current_status->isFinal())
                                                 <span class="text-muted">Selesai &middot; {{ $app->daysElapsed() }} hari</span>
-                                            @elseif ($app->isOverdue())
-                                                <span class="text-danger fw-semibold">{{ $app->daysElapsed() }} hari</span>
                                             @else
-                                                {{ $app->daysElapsed() }} / {{ $target }} hari
+                                                {{ $app->daysElapsed() }} hari
                                             @endif
                                         </td>
                                         <td class="text-end">
@@ -172,9 +183,9 @@
                 <div class="card-body small">
                     <ol class="ps-3 mb-0">
                         <li>Klik <strong>Permohonan Baharu</strong> dan pilih jenis permit.</li>
-                        <li>Isi maklumat projek dan muat naik semua dokumen wajib (PDF/JPG/PNG, maks. {{ config('speed.upload.max_kb') / 1024 }} MB).</li>
+                        <li>Isi maklumat projek, pin lokasi tapak pada peta dan muat naik semua dokumen wajib (PDF/JPG/PNG, maks. {{ config('speed.upload.max_kb') / 1024 }} MB).</li>
                         <li>Hantar permohonan dan simpan nombor rujukan.</li>
-                        <li>Pantau status dan notifikasi. Sasaran pemprosesan ialah <strong>{{ $target }} hari</strong>.</li>
+                        <li>Pantau status: <strong>Dihantar</strong> &rarr; <strong>Dalam Semakan</strong> (mesyuarat dijadualkan) &rarr; <strong>Keputusan</strong>. Anda akan dimaklumkan melalui notifikasi.</li>
                     </ol>
                 </div>
             </div>

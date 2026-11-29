@@ -8,7 +8,7 @@ enum ApplicationStatus: string
     case Submitted = 'submitted';
     case UnderReview = 'under_review';
     case ActionRequired = 'action_required';
-    case Verified = 'verified';
+    case Scheduled = 'scheduled';   // documents verified, officer appointed, meeting scheduled
     case Approved = 'approved';
     case Rejected = 'rejected';
 
@@ -18,9 +18,9 @@ enum ApplicationStatus: string
         return match ($this) {
             self::Draft => 'Draf',
             self::Submitted => 'Dihantar',
-            self::UnderReview => 'Dalam Semakan',
+            self::UnderReview => 'Semakan Dokumen',
             self::ActionRequired => 'Tindakan Diperlukan',
-            self::Verified => 'Disahkan',
+            self::Scheduled => 'Dalam Semakan',
             self::Approved => 'Diluluskan',
             self::Rejected => 'Ditolak',
         };
@@ -34,7 +34,7 @@ enum ApplicationStatus: string
             self::Submitted => 'warning',
             self::UnderReview => 'info',
             self::ActionRequired => 'danger',
-            self::Verified => 'primary',
+            self::Scheduled => 'primary',
             self::Approved => 'success',
             self::Rejected => 'dark',
         };
@@ -48,7 +48,7 @@ enum ApplicationStatus: string
         return '<span class="badge bg-' . $this->color() . $text . '">' . e($this->label()) . '</span>';
     }
 
-    /** Finished applications are no longer counted against the 14-day target */
+    /** Final decision made (the processing time stops counting) */
     public function isFinal(): bool
     {
         return in_array($this, [self::Approved, self::Rejected]);
@@ -62,8 +62,8 @@ enum ApplicationStatus: string
 
     /**
      * Statuses an officer may choose in the "Kemas Kini Status" panel (SSMS-UC-300 officer part).
-     * - "Tindakan Diperlukan" and "Disahkan" are only set through the verification
-     *   checklist (Semakan menu), so the checklist can never be skipped.
+     * - "Tindakan Diperlukan" and "Dalam Semakan" (meeting scheduled) are only set through
+     *   the verification checklist (Semakan menu), so the checklist can never be skipped.
      * - "Diluluskan" / "Ditolak" after verification are only set by recording the
      *   committee meeting decision (Rekod Keputusan Mesyuarat).
      * - The officer may still reject early (e.g. not complying), with a compulsory reason.
@@ -84,7 +84,7 @@ enum ApplicationStatus: string
         return match ($this) {
             self::UnderReview => 'Mula / sambung semakan permohonan',
             self::ActionRequired => 'Minta pemohon kemukakan maklumat atau dokumen tambahan',
-            self::Verified => 'Maklumat lengkap dan betul, sedia untuk keputusan',
+            self::Scheduled => 'Dokumen lengkap, pegawai dilantik dan mesyuarat dijadualkan',
             self::Approved => 'Luluskan permohonan (keputusan muktamad)',
             self::Rejected => 'Tolak permohonan (keputusan muktamad)',
             default => '',
@@ -98,16 +98,31 @@ enum ApplicationStatus: string
     }
 
     /**
+     * Stage of the applicant's 3-stage tracker:
+     * 1 Dihantar (submitted, documents being checked, Tindakan Diperlukan),
+     * 2 Dalam Semakan (meeting scheduled), 3 Keputusan (final decision). 0 = draft.
+     */
+    public function stage(): int
+    {
+        return match ($this) {
+            self::Draft => 0,
+            self::Submitted, self::UnderReview, self::ActionRequired => 1,
+            self::Scheduled => 2,
+            self::Approved, self::Rejected => 3,
+        };
+    }
+
+    /**
      * Groups shown to the applicant (dashboard cards and Permohonan Saya tabs).
      * key => [label, statuses, colour]
      */
     public static function vendorGroups(): array
     {
         return [
-            'in_progress' => ['Sedang Diproses', [self::Submitted, self::UnderReview, self::Verified], 'info'],
+            'submitted' => ['Dihantar', [self::Submitted, self::UnderReview], 'warning'],
             'action_required' => ['Tindakan Diperlukan', [self::ActionRequired], 'danger'],
-            'approved' => ['Diluluskan', [self::Approved], 'success'],
-            'rejected' => ['Ditolak', [self::Rejected], 'dark'],
+            'scheduled' => ['Dalam Semakan', [self::Scheduled], 'primary'],
+            'decided' => ['Keputusan', [self::Approved, self::Rejected], 'success'],
             'draft' => ['Draf', [self::Draft], 'secondary'],
         ];
     }

@@ -32,7 +32,7 @@ class ReportController extends Controller
             'documents',
             'statusHistories.admin',
             'verifications.admin',
-            'meetingDecision.recordedBy',
+            'meeting.recordedBy', 'meeting.scheduledBy',
         ]);
 
         $admin = Auth::guard('admin')->user();

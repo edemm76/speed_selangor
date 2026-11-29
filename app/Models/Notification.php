@@ -32,13 +32,15 @@ class Notification extends Model
             'Permohonan Baharu' => ['bi-file-earmark-plus', 'primary'],
             'Permohonan Berjaya Dihantar' => ['bi-send-check', 'success'],
             'Permohonan Dihantar Semula' => ['bi-arrow-repeat', 'warning'],
-            'Permohonan Sedang Disemak' => ['bi-search', 'info'],
+            'Dokumen Sedang Disemak' => ['bi-search', 'info'],
             'Tindakan Diperlukan' => ['bi-exclamation-triangle', 'danger'],
-            'Permohonan Disahkan' => ['bi-patch-check', 'primary'],
+            'Mesyuarat Dijadualkan' => ['bi-calendar-check', 'primary'],
+            'Tarikh Mesyuarat Ditukar' => ['bi-calendar-event', 'warning'],
             'Permohonan Diluluskan' => ['bi-award', 'success'],
             'Permohonan Diluluskan dengan Pindaan' => ['bi-award', 'warning'],
             'Permohonan Ditolak' => ['bi-x-circle', 'dark'],
-            'Melebihi Tempoh Sasaran' => ['bi-alarm', 'danger'],
+            'Peringatan Mesyuarat Esok' => ['bi-alarm', 'primary'],
+            'Keputusan Mesyuarat Belum Direkod' => ['bi-alarm', 'danger'],
             default => ['bi-bell', 'secondary'],
         };
     }
