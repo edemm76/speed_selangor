@@ -47,6 +47,25 @@
         <div class="alert alert-info">
             <i class="bi bi-arrow-repeat"></i> Permohonan anda telah <strong>dihantar semula</strong> dan sedang menunggu semakan pegawai.
         </div>
+    @elseif ($status === \App\Enums\ApplicationStatus::Submitted)
+        <div class="alert alert-warning">
+            <div class="fw-semibold"><i class="bi bi-send-check"></i> Permohonan telah dihantar</div>
+            <div class="mt-1">
+                Permohonan anda diterima pada {{ $application->submitted_at?->format('d/m/Y, h:i A') }} dan sedang <strong>menunggu pegawai memulakan semakan dokumen</strong>.
+                Tiada tindakan diperlukan daripada anda buat masa ini.
+            </div>
+        </div>
+    @elseif ($status === \App\Enums\ApplicationStatus::UnderReview)
+        @php $reviewStart = $application->statusHistories->where('status', \App\Enums\ApplicationStatus::UnderReview)->last(); @endphp
+        <div class="alert alert-info">
+            <div class="fw-semibold"><i class="bi bi-search"></i> Dokumen sedang disemak</div>
+            <div class="mt-1">
+                Pegawai{{ $reviewStart?->admin ? ' (' . $reviewStart->admin->name . ')' : '' }} sedang menyemak maklumat dan dokumen anda
+                sejak {{ $reviewStart?->created_at?->format('d/m/Y') }}.
+                Jika lengkap, pegawai akan melantik Pegawai Bertanggungjawab dan menjadualkan mesyuarat (<strong>Dalam Semakan</strong>).
+                Jika ada kekurangan, anda akan diminta mengemas kini permohonan.
+            </div>
+        </div>
     @elseif ($status === \App\Enums\ApplicationStatus::Scheduled && $meeting)
         <div class="alert alert-primary">
             <i class="bi bi-calendar-check"></i> Dokumen anda telah disahkan lengkap. Permohonan anda <strong>Dalam Semakan</strong>
