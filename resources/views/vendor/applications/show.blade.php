@@ -81,7 +81,7 @@
             @endif
         </div>
     @elseif ($status === \App\Enums\ApplicationStatus::Rejected)
-        <div class="alert alert-secondary">
+        <div class="alert alert-danger">
             <i class="bi bi-x-circle-fill"></i> Permohonan anda telah <strong>ditolak</strong>
             pada {{ ($meeting?->meeting_at ?? $decidedAt)?->format('d/m/Y') }}.
             <div class="mt-1"><strong>Sebab:</strong> {{ $meeting?->reason ?? $application->statusHistories->last()?->remarks }}</div>

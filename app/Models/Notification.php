@@ -38,7 +38,7 @@ class Notification extends Model
             'Tarikh Mesyuarat Ditukar' => ['bi-calendar-event', 'warning'],
             'Permohonan Diluluskan' => ['bi-award', 'success'],
             'Permohonan Diluluskan dengan Pindaan' => ['bi-award', 'warning'],
-            'Permohonan Ditolak' => ['bi-x-circle', 'dark'],
+            'Permohonan Ditolak' => ['bi-x-circle', 'danger'],
             'Peringatan Mesyuarat Esok' => ['bi-alarm', 'primary'],
             'Keputusan Mesyuarat Belum Direkod' => ['bi-alarm', 'danger'],
             default => ['bi-bell', 'secondary'],

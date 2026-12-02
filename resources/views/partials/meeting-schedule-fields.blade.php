@@ -10,30 +10,53 @@
 @endphp
 
 @if ($only !== 'date')
+    @php
+        $pegawaiList = config('speed.pegawai');
+        $chosen = old('officer_name', $m?->officer_name);
+        $chosenPegawai = collect($pegawaiList)->firstWhere('name', $chosen);
+    @endphp
     <div class="fw-semibold small text-uppercase text-muted mb-2">Pegawai Bertanggungjawab</div>
     <div class="row g-3 mb-3">
-        <div class="col-md-6">
+        <div class="col-12">
             <label for="officer_name" class="form-label">Nama Pegawai <span class="text-danger">*</span></label>
-            <input type="text" name="officer_name" id="officer_name" maxlength="255"
-                   value="{{ old('officer_name', $m?->officer_name) }}"
-                   class="form-control @error('officer_name') is-invalid @enderror" placeholder="Contoh: Encik Hafiz bin Omar">
+            <select name="officer_name" id="officer_name" class="form-select @error('officer_name') is-invalid @enderror">
+                <option value="">— Pilih Pegawai —</option>
+                @foreach ($pegawaiList as $p)
+                    <option value="{{ $p['name'] }}" data-position="{{ $p['position'] }}" data-department="{{ $p['department'] }}"
+                            @selected($chosen === $p['name'])>{{ $p['name'] }}</option>
+                @endforeach
+            </select>
             @error('officer_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
         </div>
         <div class="col-md-6">
-            <label for="officer_position" class="form-label">Jawatan <span class="text-danger">*</span></label>
-            <input type="text" name="officer_position" id="officer_position" maxlength="255"
-                   value="{{ old('officer_position', $m?->officer_position) }}"
-                   class="form-control @error('officer_position') is-invalid @enderror" placeholder="Contoh: {{ config('speed.meeting.officer_position_example') }}">
-            @error('officer_position') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            <label for="officer_position" class="form-label">Jawatan</label>
+            <input type="text" id="officer_position" value="{{ $chosenPegawai['position'] ?? '' }}" class="form-control bg-light"
+                   readonly placeholder="Diisi automatik" aria-describedby="pegawai-help">
         </div>
-        <div class="col-12">
-            <label for="officer_department" class="form-label">Jabatan Pegawai <span class="text-danger">*</span></label>
-            <input type="text" name="officer_department" id="officer_department" maxlength="255"
-                   value="{{ old('officer_department', $m?->officer_department ?? config('speed.meeting.department')) }}"
-                   class="form-control @error('officer_department') is-invalid @enderror">
-            @error('officer_department') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        <div class="col-md-6">
+            <label for="officer_department" class="form-label">Jabatan Pegawai</label>
+            <input type="text" id="officer_department" value="{{ $chosenPegawai['department'] ?? '' }}" class="form-control bg-light"
+                   readonly placeholder="Diisi automatik" aria-describedby="pegawai-help">
         </div>
+        <div class="col-12 form-text mt-1" id="pegawai-help">Jawatan dan jabatan diisi secara automatik mengikut pegawai yang dipilih.</div>
     </div>
+
+    @once
+        @push('scripts')
+            <script>
+                // Choosing a Pegawai fills in the position and department
+                (function () {
+                    const select = document.getElementById('officer_name');
+                    if (!select) return;
+                    select.addEventListener('change', function () {
+                        const opt = select.options[select.selectedIndex];
+                        document.getElementById('officer_position').value = opt.dataset.position || '';
+                        document.getElementById('officer_department').value = opt.dataset.department || '';
+                    });
+                })();
+            </script>
+        @endpush
+    @endonce
 
     <div class="fw-semibold small text-uppercase text-muted mb-2">Mesyuarat</div>
     <div class="row g-3 mb-3">

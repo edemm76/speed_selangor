@@ -54,7 +54,7 @@
                 @if ($meeting->reason)
                     <dt class="col-sm-4 text-muted fw-normal">Sebab Penolakan</dt>
                     <dd class="col-sm-8">
-                        <div class="alert alert-secondary py-2 mb-0" style="white-space: pre-line">{{ $meeting->reason }}</div>
+                        <div class="alert alert-danger py-2 mb-0" style="white-space: pre-line">{{ $meeting->reason }}</div>
                     </dd>
                 @endif
 

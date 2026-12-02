@@ -36,7 +36,7 @@ enum ApplicationStatus: string
             self::ActionRequired => 'danger',
             self::Scheduled => 'primary',
             self::Approved => 'success',
-            self::Rejected => 'dark',
+            self::Rejected => 'danger',
         };
     }
 

@@ -20,7 +20,14 @@ return [
     'meeting' => [
         'department' => env('SPEED_MEETING_DEPARTMENT', 'Jabatan Perancang Bandar'),
         'title_example' => 'Mesyuarat Jawatankuasa OSC Bil. 1/' . date('Y'),
-        'officer_position_example' => 'Penolong Pegawai Perancang Bandar',
+    ],
+
+    // Pegawai Bertanggungjawab that the officer can appoint (dropdown, max 3).
+    // They are not system users: choosing a name fills in the position and department.
+    'pegawai' => [
+        ['name' => 'Encik Hafiz bin Omar', 'position' => 'Penolong Pegawai Perancang Bandar', 'department' => 'Jabatan Perancang Bandar'],
+        ['name' => 'Puan Norazlina binti Ahmad', 'position' => 'Pegawai Perancang Bandar', 'department' => 'Jabatan Perancang Bandar'],
+        ['name' => 'Encik Kumaran a/l Rajan', 'position' => 'Penolong Pegawai Perancang Bandar', 'department' => 'Jabatan Perancang Bandar'],
     ],
 
     // Site location must be inside Selangor (checked on submit)

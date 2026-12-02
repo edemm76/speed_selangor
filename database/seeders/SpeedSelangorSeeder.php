@@ -399,23 +399,18 @@ class SpeedSelangorSeeder extends Seeder
         ]);
     }
 
-    /** Pegawai Bertanggungjawab (typed names, not system users) */
-    private const PEGAWAI = [
-        ['Encik Hafiz bin Omar', 'Penolong Pegawai Perancang Bandar'],
-        ['Puan Norazlina binti Ahmad', 'Pegawai Perancang Bandar'],
-        ['Encik Kumaran a/l Rajan', 'Penolong Pegawai Perancang Bandar'],
-    ];
-
     /** Appoint the Pegawai and schedule the meeting (verification step) */
     private function scheduleMeeting(Application $application, array $meeting, Carbon $meetingAt, Carbon $at): Meeting
     {
-        [$name, $position] = self::PEGAWAI[$application->application_id % count(self::PEGAWAI)];
+        // Pegawai from the dropdown list (config/speed.php)
+        $list = config('speed.pegawai');
+        $pegawai = $list[$application->application_id % count($list)];
 
         $record = $application->meeting()->forceCreate([
             'application_id' => $application->application_id,
-            'officer_name' => $name,
-            'officer_position' => $position,
-            'officer_department' => config('speed.meeting.department'),
+            'officer_name' => $pegawai['name'],
+            'officer_position' => $pegawai['position'],
+            'officer_department' => $pegawai['department'],
             'meeting_title' => 'Mesyuarat Jawatankuasa OSC Bil. ' . ($meeting['no'] ?? '20/2026'),
             'meeting_at' => $meetingAt,
             'department' => config('speed.meeting.department'),

@@ -41,9 +41,8 @@ class MeetingController extends Controller
 
         if (! $dateOnly) {
             $rules += [
-                'officer_name' => ['required', 'string', 'max:255'],
-                'officer_position' => ['required', 'string', 'max:255'],
-                'officer_department' => ['required', 'string', 'max:255'],
+                // chosen from the list in config/speed.php (position and department come from the list)
+                'officer_name' => ['required', Rule::in(collect(config('speed.pegawai'))->pluck('name')->all())],
                 'meeting_title' => ['required', 'string', 'max:255'],
                 'department' => ['required', 'string', 'max:255'],
             ];
@@ -52,18 +51,24 @@ class MeetingController extends Controller
         $data = $request->validate($rules, [
             'required' => 'Sila isi :attribute.',
             'max' => ':attribute terlalu panjang.',
+            'officer_name.required' => 'Sila pilih Pegawai Bertanggungjawab.',
+            'officer_name.in' => 'Sila pilih Pegawai Bertanggungjawab daripada senarai.',
             'meeting_date.date_format' => 'Tarikh mesyuarat tidak sah.',
             'meeting_date.after_or_equal' => 'Tarikh mesyuarat tidak boleh sebelum hari ini.',
             'meeting_time.date_format' => 'Masa mesyuarat tidak sah.',
         ], [
             'officer_name' => 'Nama Pegawai',
-            'officer_position' => 'Jawatan Pegawai',
-            'officer_department' => 'Jabatan Pegawai',
             'meeting_title' => 'Nama / Bil. Mesyuarat',
             'department' => 'Jabatan Mengendalikan',
             'meeting_date' => 'Tarikh Mesyuarat',
             'meeting_time' => 'Masa Mesyuarat',
         ]);
+
+        if (! $dateOnly) {
+            $pegawai = collect(config('speed.pegawai'))->firstWhere('name', $data['officer_name']);
+            $data['officer_position'] = $pegawai['position'];
+            $data['officer_department'] = $pegawai['department'];
+        }
 
         $data['meeting_at'] = Carbon::createFromFormat('Y-m-d H:i', $data['meeting_date'] . ' ' . $data['meeting_time']);
         unset($data['meeting_date'], $data['meeting_time']);

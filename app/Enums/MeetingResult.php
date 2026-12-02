@@ -23,7 +23,7 @@ enum MeetingResult: string
         return match ($this) {
             self::Lulus => 'success',
             self::LulusDenganPindaan => 'warning',
-            self::Ditolak => 'dark',
+            self::Ditolak => 'danger',
         };
     }
 
