@@ -37,7 +37,8 @@ class ReportController extends Controller
 
         $admin = Auth::guard('admin')->user();
         $generatedAt = now();
-        $reportNo = 'LPR-' . $application->reference_no . '-' . $generatedAt->format('YmdHis');
+        // "/" in the file number (MPKS/0001) cannot be used in a file name
+        $reportNo = 'LPR-' . str_replace('/', '-', $application->reference_no) . '-' . $generatedAt->format('YmdHis');
 
         $pdf = Pdf::loadView('admin.reports.application', [
             'application' => $application,

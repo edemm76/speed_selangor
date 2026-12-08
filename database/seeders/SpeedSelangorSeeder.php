@@ -96,93 +96,93 @@ class SpeedSelangorSeeder extends Seeder
             'Cadangan Pembinaan 2 Unit Rumah Kedai 2 Tingkat', 'Lot 1201, Jalan Raja Abdullah, 45000 Kuala Selangor',
             null, []);
 
-        // SS-2026-0001 Dihantar (new)
+        // MPKS/0001 Dihantar (new)
         $this->application($v['binaan'], PermitType::UbahsuaiRumah,
             'Ubahsuai Tambahan Dapur Rumah Teres', 'No. 23, Taman Bestari, 45000 Kuala Selangor',
             2, [[S::Submitted]]);
 
-        // SS-2026-0002 Semakan Dokumen
+        // MPKS/0002 Semakan Dokumen
         $this->application($v['binaan'], PermitType::PelanBangunan,
             'Pembinaan Bangunan Pejabat 3 Tingkat', 'Lot 455, Jalan Kapar, 45000 Kuala Selangor',
             6, [[S::Submitted], [S::UnderReview, 1]]);
 
-        // SS-2026-0003 Tindakan Diperlukan
+        // MPKS/0003 Tindakan Diperlukan
         $this->application($v['binaan'], PermitType::KebenaranMerancang,
             'Cadangan Pecah Sempadan Tanah Pertanian', 'Lot 7788, Mukim Ijok, 45600 Kuala Selangor',
             10, [[S::Submitted], [S::UnderReview, 1], [S::ActionRequired, 1, 'Dokumen perlu dikemas kini: Salinan Geran Tanah. Sila kemukakan salinan geran tanah yang terkini dan jelas.']]);
 
-        // SS-2026-0004 Dalam Semakan: meeting in 6 days (the date was changed once)
+        // MPKS/0004 Dalam Semakan: meeting in 6 days (the date was changed once)
         $this->application($v['binaan'], PermitType::KebenaranMerancang,
             'Pembinaan Gudang Simpanan Satu Tingkat', 'Lot 3030, Kawasan Perindustrian Bukit Rotan, 45700 Kuala Selangor',
             20, [[S::Submitted], [S::UnderReview, 1], [S::Scheduled, 1]],
             ['no' => '25/2026', 'at' => now()->addDays(6)->setTime(10, 0), 'first_at' => now()->subDays(4)->setTime(10, 0),
              'reschedule_reason' => 'Mesyuarat ditangguhkan kerana pengerusi bertugas di luar daerah.']);
 
-        // SS-2026-0005 Diluluskan (Lulus) in 3 days
+        // MPKS/0005 Diluluskan (Lulus) in 3 days
         $this->application($v['binaan'], PermitType::UbahsuaiRumah,
             'Ubahsuai Anjung Rumah Berkembar', 'No. 8, Taman Seri Tanjung, 45500 Tanjong Karang',
             12, [[S::Submitted], [S::UnderReview, 1], [S::Scheduled, 1], [S::Approved, 1]],
             ['result' => MeetingResult::Lulus, 'no' => '21/2026']);
 
-        // SS-2026-0006 Semakan Dokumen (documents being checked)
+        // MPKS/0006 Semakan Dokumen (documents being checked)
         $this->application($v['teguh'], PermitType::PelanBangunan,
             'Pembinaan Surau Kampung 1 Tingkat', 'Lot 99, Kampung Kuantan, 45000 Kuala Selangor',
             18, [[S::Submitted], [S::UnderReview, 1]]);
 
-        // SS-2026-0007 Ditolak at the meeting
+        // MPKS/0007 Ditolak at the meeting
         $this->application($v['teguh'], PermitType::KebenaranMerancang,
             'Cadangan Stesen Minyak di Tanah Pertanian', 'Lot 1500, Jalan Kuala Selangor - Sabak Bernam',
             9, [[S::Submitted], [S::UnderReview, 1], [S::Scheduled, 1], [S::Rejected, 1]],
             ['result' => MeetingResult::Ditolak, 'no' => '22/2026',
              'reason' => 'Cadangan bercanggah dengan zon guna tanah pertanian dalam Rancangan Tempatan Daerah Kuala Selangor.']);
 
-        // SS-2026-0008 Semakan Dokumen
+        // MPKS/0008 Semakan Dokumen
         $this->application($v['hafiz'], PermitType::UbahsuaiRumah,
             'Ubahsuai Bumbung dan Tambahan Bilik', 'No. 15, Jalan Melati 3, Taman Melati, 45000 Kuala Selangor',
             3, [[S::Submitted], [S::UnderReview, 1]]);
 
-        // SS-2026-0009 Dihantar
+        // MPKS/0009 Dihantar
         $this->application($v['siti'], PermitType::UbahsuaiRumah,
             'Tambahan Bilik Tidur di Tingkat Atas', 'No. 7, Jalan Bestari 2, Taman Bestari, 45000 Kuala Selangor',
             1, [[S::Submitted]]);
 
-        // SS-2026-0010 Dihantar
+        // MPKS/0010 Dihantar
         $this->application($v['alam'], PermitType::KebenaranMerancang,
             'Cadangan Pembangunan 24 Unit Rumah Teres Satu Tingkat', 'Lot 2045 & 2046, Mukim Jeram, 45800 Kuala Selangor',
             1, [[S::Submitted]]);
 
-        // SS-2026-0011 Dihantar semula after Tindakan Diperlukan (back in review)
+        // MPKS/0011 Dihantar semula after Tindakan Diperlukan (back in review)
         $this->application($v['rahim'], PermitType::UbahsuaiRumah,
             'Ubahsuai Tambahan Garaj Kereta', 'No. 33, Jalan Seri Tanjung 4, Taman Seri Tanjung, 45500 Tanjong Karang',
             8, [[S::Submitted], [S::UnderReview, 1],
                 [S::ActionRequired, 1, 'Dokumen perlu dikemas kini: Pelan Ubahsuai. Pelan tidak menunjukkan ukuran anjakan dari sempadan lot.'],
                 [S::UnderReview, 3, 'Permohonan dihantar semula oleh pemohon selepas pembetulan. Catatan pemohon: Pelan ubahsuai telah dikemas kini dengan ukuran anjakan.', true, ['pelan_ubahsuai']]]);
 
-        // SS-2026-0012 Tindakan Diperlukan
+        // MPKS/0012 Tindakan Diperlukan
         $this->application($v['mega'], PermitType::PelanBangunan,
             'Pembinaan Kilang Satu Tingkat dan Pejabat Dua Tingkat', 'Lot 77, Kawasan Perindustrian Bukit Rotan, 45700 Kuala Selangor',
             5, [[S::Submitted], [S::UnderReview, 1],
                 [S::ActionRequired, 1, 'Dokumen perlu dikemas kini: Surat Kelulusan KM. Surat yang dikemukakan telah tamat tempoh, sila kemukakan salinan terkini.']]);
 
-        // SS-2026-0013 Dalam Semakan: meeting tomorrow (officers get a reminder)
+        // MPKS/0013 Dalam Semakan: meeting tomorrow (officers get a reminder)
         $this->application($v['nurul'], PermitType::UbahsuaiRumah,
             'Ubahsuai Ruang Tamu dan Tambahan Porch', 'No. 2, Jalan Melawati 6, Taman Melawati, 45000 Kuala Selangor',
             7, [[S::Submitted], [S::UnderReview, 1], [S::Scheduled, 2]],
             ['no' => '24/2026', 'at' => now()->addDay()->setTime(14, 30)]);
 
-        // SS-2026-0014 Dalam Semakan: meeting held yesterday, decision not recorded yet
+        // MPKS/0014 Dalam Semakan: meeting held yesterday, decision not recorded yet
         $this->application($v['hijau'], PermitType::KebenaranMerancang,
             'Cadangan Pembangunan Taman Perumahan Mampu Milik', 'Lot 5120, Mukim Ijok, 45600 Kuala Selangor',
             16, [[S::Submitted], [S::UnderReview, 2], [S::Scheduled, 3]],
             ['no' => '23/2026', 'at' => now()->subDay()->setTime(10, 0)]);
 
-        // SS-2026-0015 Diluluskan (Lulus) in 9 days
+        // MPKS/0015 Diluluskan (Lulus) in 9 days
         $this->application($v['lim'], PermitType::UbahsuaiRumah,
             'Ubahsuai Kedai Runcit di Tingkat Bawah Rumah', 'No. 45, Jalan Pasar Baru, 45000 Kuala Selangor',
             25, [[S::Submitted], [S::UnderReview, 2], [S::Scheduled, 3], [S::Approved, 4]],
             ['result' => MeetingResult::Lulus, 'no' => '18/2026']);
 
-        // SS-2026-0016 Diluluskan after a resubmission, in 18 days
+        // MPKS/0016 Diluluskan after a resubmission, in 18 days
         $this->application($v['teknik'], PermitType::PelanBangunan,
             'Pembinaan Bengkel Kenderaan Berat', 'Lot 310, Jalan Kuala Selangor - Klang, 45000 Kuala Selangor',
             30, [[S::Submitted], [S::UnderReview, 1],
@@ -191,28 +191,28 @@ class SpeedSelangorSeeder extends Seeder
                 [S::Scheduled, 2], [S::Approved, 9]],
             ['result' => MeetingResult::Lulus, 'no' => '17/2026']);
 
-        // SS-2026-0017 Lulus dengan Pindaan
+        // MPKS/0017 Lulus dengan Pindaan
         $this->application($v['kavitha'], PermitType::UbahsuaiRumah,
             'Tambahan Dapur dan Bilik Air di Belakang Rumah', 'No. 19, Jalan Ijok Permai 1, Taman Ijok Permai, 45600 Bestari Jaya',
             14, [[S::Submitted], [S::UnderReview, 1], [S::Scheduled, 3], [S::Approved, 5]],
             ['result' => MeetingResult::LulusDenganPindaan, 'no' => '20/2026',
              'amendments' => 'Kurangkan unjuran bumbung belakang supaya tidak melebihi sempadan lot dan sediakan longkang di sepanjang sempadan.']);
 
-        // SS-2026-0018 Lulus dengan Pindaan
+        // MPKS/0018 Lulus dengan Pindaan
         $this->application($v['sinar'], PermitType::KebenaranMerancang,
             'Cadangan Pembangunan Bercampur Rumah Kedai dan Pangsapuri', 'Lot 880, Jalan Bukit Melawati, 45000 Kuala Selangor',
             28, [[S::Submitted], [S::UnderReview, 2], [S::Scheduled, 3], [S::Approved, 6]],
             ['result' => MeetingResult::LulusDenganPindaan, 'no' => '18/2026',
              'amendments' => 'Lebarkan jalan masuk utama kepada 20 meter dan tambah rezab kawasan lapang kepada 10% daripada keluasan tapak.']);
 
-        // SS-2026-0019 Ditolak at the meeting
+        // MPKS/0019 Ditolak at the meeting
         $this->application($v['zaki'], PermitType::UbahsuaiRumah,
             'Ubahsuai Tambahan Dua Tingkat di Sisi Rumah', 'No. 10, Jalan Kampung Kuantan, 45000 Kuala Selangor',
             21, [[S::Submitted], [S::UnderReview, 2], [S::Scheduled, 3], [S::Rejected, 5]],
             ['result' => MeetingResult::Ditolak, 'no' => '19/2026',
              'reason' => 'Tambahan binaan melepasi garisan sempadan lot dan tidak mematuhi keperluan anjakan bangunan.']);
 
-        // SS-2026-0020 Diluluskan (Lulus) in 6 days
+        // MPKS/0020 Diluluskan (Lulus) in 6 days
         $this->application($v['zainab'], PermitType::UbahsuaiRumah,
             'Ubahsuai Pagar dan Pintu Pagar Hadapan', 'No. 28, Jalan Sungai Sembilang, 45800 Jeram',
             18, [[S::Submitted], [S::UnderReview, 1], [S::Scheduled, 2], [S::Approved, 3]],
@@ -381,7 +381,7 @@ class SpeedSelangorSeeder extends Seeder
             strtoupper($label),
             'DOKUMEN CONTOH UNTUK UJIAN SISTEM SAHAJA',
             '',
-            'No. Rujukan : ' . $application->reference_no,
+            'No. Fail    : ' . $application->reference_no,
             'Pemohon     : ' . $vendor->displayName(),
             'Projek      : ' . $application->project_title,
             'Alamat Tapak: ' . $application->site_address,

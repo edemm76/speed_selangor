@@ -324,7 +324,7 @@ class ApplicationController extends Controller
         });
 
         return redirect()->route('vendor.applications.show', $application)
-            ->with('success', 'Permohonan berjaya dihantar. No. rujukan anda: ' . $application->reference_no . '.');
+            ->with('success', 'Permohonan berjaya dihantar. No. fail anda: ' . $application->reference_no . '.');
     }
 
     /** Store new uploads; a new file replaces the old one of the same type */

@@ -13,7 +13,7 @@ return new class extends Migration
             $table->foreignId('vendor_id')
                 ->constrained('vendors', 'vendor_id')
                 ->cascadeOnDelete();
-            $table->string('reference_no')->nullable()->unique(); // given on submit, e.g. SS-2026-0001
+            $table->string('reference_no')->nullable()->unique(); // No. Fail, given on submit, e.g. MPKS/0001
             $table->string('permit_type');                         // App\Enums\PermitType
             $table->string('project_title');
             $table->text('project_description')->nullable();

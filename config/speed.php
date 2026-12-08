@@ -13,8 +13,8 @@ return [
     'full_name' => 'Sistem Pengurusan Speed Selangor',
     'council' => env('SPEED_COUNCIL', 'Majlis Perbandaran Kuala Selangor'),
 
-    // Prefix for generated reference numbers, e.g. SS-2026-0001
-    'reference_prefix' => 'SS',
+    // Prefix for the file number (No. Fail) given on submit, e.g. MPKS/0001
+    'reference_prefix' => 'MPKS',
 
     // Committee meeting that decides applications after verification
     'meeting' => [

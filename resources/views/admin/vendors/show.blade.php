@@ -88,7 +88,7 @@
                     <table class="table align-middle mb-0">
                         <thead>
                             <tr>
-                                <th class="ps-4">No. Rujukan</th>
+                                <th class="ps-4">No. Fail</th>
                                 <th>Projek</th>
                                 <th>Jenis Permit</th>
                                 <th>Dihantar</th>

@@ -43,7 +43,7 @@
             <table class="table table-hover align-middle mb-0">
                 <thead>
                     <tr>
-                        <th class="ps-4">No. Rujukan</th>
+                        <th class="ps-4">No. Fail</th>
                         <th>Pemohon</th>
                         <th>Tajuk Projek</th>
                         <th>Jenis Permit</th>

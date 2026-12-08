@@ -113,7 +113,7 @@
         {{-- B. Application --}}
         <h2>B. MAKLUMAT PERMOHONAN</h2>
         <table class="info">
-            <tr><td class="label">No. Rujukan</td><td><strong>{{ $application->reference_no }}</strong></td></tr>
+            <tr><td class="label">No. Fail</td><td><strong>{{ $application->reference_no }}</strong></td></tr>
             <tr><td class="label">Jenis Permit</td><td>{{ $application->permit_type->label() }}</td></tr>
             <tr><td class="label">Tajuk Projek</td><td>{{ $application->project_title }}</td></tr>
             <tr><td class="label">Keterangan Projek</td><td>{!! nl2br(e($application->project_description ?: '-')) !!}</td></tr>

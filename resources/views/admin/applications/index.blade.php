@@ -49,7 +49,7 @@
                 <div class="col-md-6">
                     <label for="q" class="form-label small">Carian</label>
                     <input type="search" name="q" id="q" value="{{ $filters['q'] ?? '' }}" class="form-control"
-                           placeholder="No. rujukan, tajuk projek, nama pemohon, syarikat, No. KP atau SSM">
+                           placeholder="No. fail, tajuk projek, nama pemohon, syarikat, No. KP atau SSM">
                 </div>
                 <div class="col-md-3">
                     <label for="permit" class="form-label small">Jenis Permit</label>
@@ -79,7 +79,7 @@
             <table class="table table-hover align-middle mb-0">
                 <thead>
                     <tr>
-                        <th class="ps-4">No. Rujukan</th>
+                        <th class="ps-4">No. Fail</th>
                         <th>Pemohon</th>
                         <th>Tajuk Projek</th>
                         <th>Jenis Permit</th>

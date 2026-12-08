@@ -98,7 +98,7 @@
                         <table class="table align-middle mb-0">
                             <thead>
                                 <tr>
-                                    <th>No. Rujukan</th>
+                                    <th>No. Fail</th>
                                     <th>Tajuk Projek</th>
                                     <th>Status</th>
                                     <th>Tempoh</th>
@@ -184,7 +184,7 @@
                     <ol class="ps-3 mb-0">
                         <li>Klik <strong>Permohonan Baharu</strong> dan pilih jenis permit.</li>
                         <li>Isi maklumat projek, pin lokasi tapak pada peta dan muat naik semua dokumen wajib (PDF/JPG/PNG, maks. {{ config('speed.upload.max_kb') / 1024 }} MB).</li>
-                        <li>Hantar permohonan dan simpan nombor rujukan.</li>
+                        <li>Hantar permohonan dan simpan nombor fail.</li>
                         <li>Pantau status: <strong>Dihantar</strong> &rarr; <strong>Dalam Semakan</strong> (mesyuarat dijadualkan) &rarr; <strong>Keputusan</strong>. Anda akan dimaklumkan melalui notifikasi.</li>
                     </ol>
                 </div>

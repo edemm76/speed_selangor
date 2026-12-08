@@ -113,10 +113,10 @@ class Application extends Model
 
     /* ---------------- Helpers ---------------- */
 
-    /** Next reference number for this year, e.g. SS-2026-0001 */
+    /** Next file number (No. Fail), e.g. MPKS/0001 (running number) */
     public static function generateReferenceNo(): string
     {
-        $prefix = config('speed.reference_prefix') . '-' . now()->year . '-';
+        $prefix = config('speed.reference_prefix') . '/';
 
         $last = static::where('reference_no', 'like', $prefix . '%')
             ->orderByDesc('reference_no')

@@ -102,7 +102,7 @@
                 <div class="card-header">Maklumat Permohonan</div>
                 <div class="card-body">
                     <dl class="row mb-0">
-                        <dt class="col-sm-4 text-muted fw-normal">No. Rujukan</dt>
+                        <dt class="col-sm-4 text-muted fw-normal">No. Fail</dt>
                         <dd class="col-sm-8 fw-semibold">{{ $application->reference_no }}</dd>
 
                         <dt class="col-sm-4 text-muted fw-normal">Jenis Permit</dt>
