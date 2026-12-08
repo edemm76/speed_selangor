@@ -29,11 +29,6 @@ class Meeting extends Model
         'result',
         'reason',
         'amendments',
-        'approver_name',
-        'approver_position',
-        'minutes_summary',
-        'minutes_file_name',
-        'minutes_file_path',
         'decided_at',
         'recorded_by_admin_id',
         'reminder_sent_at',
@@ -91,10 +86,10 @@ class Meeting extends Model
         return $this->officer_name . ' (' . $this->officer_position . ', ' . $this->officer_department . ')';
     }
 
-    /** "Dato' Hj. Kamal (Pengerusi JK OSC)" */
+    /** The decision is given by the Pegawai Bertanggungjawab */
     public function approver(): string
     {
-        return $this->approver_name . ' (' . $this->approver_position . ')';
+        return $this->officer_name . ' (' . $this->officer_position . ')';
     }
 
     /** "Khamis, 3 Disember 2026, 10:00 pagi" */

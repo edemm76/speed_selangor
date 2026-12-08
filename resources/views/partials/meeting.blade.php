@@ -31,7 +31,7 @@
             <dt class="col-sm-4 text-muted fw-normal">Jabatan</dt>
             <dd class="col-sm-8">{{ $meeting->department }}</dd>
 
-            <dt class="col-sm-4 text-muted fw-normal">Pegawai Bertanggungjawab</dt>
+            <dt class="col-sm-4 text-muted fw-normal">Pegawai Bertanggungjawab{{ $decided ? ' (Pelulus)' : '' }}</dt>
             <dd class="col-sm-8 {{ $decided ? '' : 'mb-0' }}">
                 {{ $meeting->officer_name }}
                 <div class="small text-muted">{{ $meeting->officer_position }}, {{ $meeting->officer_department }}</div>
@@ -40,9 +40,6 @@
             @if ($decided)
                 <dt class="col-sm-4 text-muted fw-normal">Keputusan</dt>
                 <dd class="col-sm-8">{!! $meeting->result->badge() !!}</dd>
-
-                <dt class="col-sm-4 text-muted fw-normal">Diputuskan Oleh</dt>
-                <dd class="col-sm-8">{{ $meeting->approver_name }}<div class="small text-muted">{{ $meeting->approver_position }}</div></dd>
 
                 @if ($meeting->amendments)
                     <dt class="col-sm-4 text-muted fw-normal">Pindaan Diperlukan</dt>
@@ -57,21 +54,6 @@
                         <div class="alert alert-danger py-2 mb-0" style="white-space: pre-line">{{ $meeting->reason }}</div>
                     </dd>
                 @endif
-
-                <dt class="col-sm-4 text-muted fw-normal">Ringkasan Minit</dt>
-                <dd class="col-sm-8" style="white-space: pre-line">{{ $meeting->minutes_summary }}</dd>
-
-                <dt class="col-sm-4 text-muted fw-normal">Minit Mesyuarat</dt>
-                <dd class="col-sm-8 {{ $forOfficer ? '' : 'mb-0' }}">
-                    @if ($meeting->minutes_file_path)
-                        <a href="{{ $forOfficer ? route('admin.meetings.minutes', $meeting->application_id) : route('vendor.applications.minutes', $meeting->application_id) }}"
-                           class="btn btn-sm btn-outline-navy" target="_blank" rel="noopener">
-                            <i class="bi bi-file-earmark-pdf"></i> Muat Turun Minit Mesyuarat
-                        </a>
-                    @else
-                        <span class="text-muted">—</span>
-                    @endif
-                </dd>
 
                 @if ($forOfficer)
                     <dt class="col-sm-4 text-muted fw-normal">Direkod Oleh</dt>

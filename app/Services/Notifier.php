@@ -61,8 +61,7 @@ class Notifier
                 . "{$meeting->meeting_title} pada {$meeting->meeting_at->format('d/m/Y')}.\n\n"
                 . "Keputusan: {$meeting->result->label()}\n"
                 . "Jabatan: {$meeting->department}\n"
-                . "Pegawai Bertanggungjawab: {$meeting->officer()}\n"
-                . "Diputuskan oleh: {$meeting->approver()}";
+                . "Diputuskan oleh: {$meeting->officer()}";
 
             if ($meeting->amendments) {
                 $message .= "\n\nPindaan yang perlu dibuat: {$meeting->amendments}";
@@ -70,7 +69,7 @@ class Notifier
             if ($meeting->reason) {
                 $message .= "\n\nSebab penolakan: {$meeting->reason}";
             }
-            $message .= "\n\nRingkasan minit dan fail minit mesyuarat boleh dilihat pada halaman permohonan.";
+            $message .= "\n\nButiran keputusan boleh dilihat pada halaman permohonan.";
 
             self::toVendor($application, $title, $message);
 

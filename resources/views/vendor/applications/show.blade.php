@@ -92,7 +92,7 @@
 
     <div class="row g-3">
         <div class="col-lg-8">
-            {{-- Stage 2 / 3: meeting details, then the decision and the minutes --}}
+            {{-- Stage 2 / 3: meeting details, then the decision --}}
             @if ($meeting)
                 @include('partials.meeting', ['meeting' => $meeting, 'forOfficer' => false])
             @endif

@@ -424,38 +424,15 @@ class SpeedSelangorSeeder extends Seeder
         return $record;
     }
 
-    /** Record the meeting decision (+ sample minutes PDF) on the day of the meeting */
+    /** Record the meeting decision (given by the Pegawai Bertanggungjawab) */
     private function recordDecision(Application $application, array $meeting, Carbon $at): Meeting
     {
-        $result = $meeting['result'];
         $record = $application->meeting;
-        $path = 'meetings/' . $application->application_id . '/minit-' . Str::random(10) . '.pdf';
-
-        Storage::disk(config('speed.upload.disk'))->put($path, $this->pdf([
-            'MINIT ' . strtoupper($record->meeting_title),
-            'DOKUMEN CONTOH UNTUK UJIAN SISTEM SAHAJA',
-            '',
-            'Tarikh     : ' . $record->meeting_at->format('d/m/Y, g:i a'),
-            'Jabatan    : ' . $record->department,
-            'Pengerusi  : Tuan Haji Kamal bin Hassan',
-            'Pegawai    : ' . $record->officer_name,
-            'Permohonan : ' . $application->reference_no . ' - ' . $application->project_title,
-            'Keputusan  : ' . $result->label(),
-        ]));
 
         $record->forceFill([
-            'approver_name' => 'Tuan Haji Kamal bin Hassan',
-            'approver_position' => 'Pengerusi Jawatankuasa OSC',
-            'result' => $result->value,
+            'result' => $meeting['result']->value,
             'reason' => $meeting['reason'] ?? null,
             'amendments' => $meeting['amendments'] ?? null,
-            'minutes_summary' => match ($result) {
-                MeetingResult::Lulus => 'Jawatankuasa meneliti kertas pertimbangan dan bersetuju permohonan mematuhi keperluan perancangan.',
-                MeetingResult::LulusDenganPindaan => 'Jawatankuasa bersetuju meluluskan permohonan tertakluk kepada pindaan yang dinyatakan.',
-                MeetingResult::Ditolak => 'Jawatankuasa membincangkan kertas pertimbangan dan memutuskan untuk menolak permohonan atas sebab yang dinyatakan.',
-            },
-            'minutes_file_name' => 'minit-mesyuarat-' . str_replace('/', '-', $meeting['no']) . '.pdf',
-            'minutes_file_path' => $path,
             'decided_at' => $at,
             'recorded_by_admin_id' => $this->officer->admin_id,
             'reminder_sent_at' => $at,

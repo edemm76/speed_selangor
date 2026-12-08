@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Schema;
  *   the Pegawai Bertanggungjawab (typed in, not a system user) and the meeting name and date/time.
  *   The application is then "Dalam Semakan". The date can be changed later.
  * Part 2, filled in after the meeting ("Rekod Keputusan"):
- *   result, reason / amendments, who approved, minutes summary and minutes PDF.
+ *   result and reason / amendments. The decision is given by the Pegawai Bertanggungjawab.
  *   The application then shows "Keputusan".
  */
 return new class extends Migration
@@ -40,11 +40,6 @@ return new class extends Migration
             $table->string('result')->nullable();            // App\Enums\MeetingResult
             $table->text('reason')->nullable();              // compulsory when rejected
             $table->text('amendments')->nullable();          // compulsory when approved with amendments
-            $table->string('approver_name')->nullable();     // who gave the decision / approval
-            $table->string('approver_position')->nullable();
-            $table->text('minutes_summary')->nullable();
-            $table->string('minutes_file_name')->nullable(); // minutes PDF (applicant can download it)
-            $table->string('minutes_file_path')->nullable();
             $table->dateTime('decided_at')->nullable();
             $table->foreignId('recorded_by_admin_id')->nullable()
                 ->constrained('administrators', 'admin_id')

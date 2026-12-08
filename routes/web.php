@@ -73,7 +73,6 @@ Route::prefix('vendor')
         // SSMS-UC-400 A1 (applicant side): correct and resubmit after "Tindakan Diperlukan"
         Route::get('/applications/{application}/resubmit', [Vendor\ApplicationController::class, 'resubmitForm'])->name('applications.resubmit');
         Route::put('/applications/{application}/resubmit', [Vendor\ApplicationController::class, 'resubmit'])->name('applications.resubmit.store');
-        Route::get('/applications/{application}/minutes', [Vendor\ApplicationController::class, 'minutes'])->name('applications.minutes');
 
         // SSMS-UC-500: notifications
         Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
@@ -109,10 +108,9 @@ Route::prefix('admin')
         Route::post('/applications/{application}/reports', [Admin\ReportController::class, 'store'])->name('reports.store');
         Route::get('/reports/{report}', [Admin\ReportController::class, 'show'])->name('reports.show');
 
-        // Committee meeting decision after verification (meeting record, minutes, result)
+        // Committee meeting after verification (reschedule, result)
         Route::get('/applications/{application}/meeting', [Admin\MeetingController::class, 'create'])->name('meetings.create');
         Route::post('/applications/{application}/meeting', [Admin\MeetingController::class, 'store'])->name('meetings.store');
-        Route::get('/applications/{application}/meeting/minutes', [Admin\MeetingController::class, 'minutes'])->name('meetings.minutes');
         Route::get('/applications/{application}/meeting/reschedule', [Admin\MeetingController::class, 'reschedule'])->name('meetings.reschedule');
         Route::put('/applications/{application}/meeting/reschedule', [Admin\MeetingController::class, 'updateSchedule'])->name('meetings.reschedule.update');
 

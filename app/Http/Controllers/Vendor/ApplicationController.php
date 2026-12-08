@@ -235,15 +235,6 @@ class ApplicationController extends Controller
         return $disk->response($document->file_path, $document->file_name);
     }
 
-    /** Minutes of the committee meeting (PDF), available once the decision is recorded */
-    public function minutes(Application $application): Response
-    {
-        $this->authorizeOwner($application);
-        abort_unless($application->current_status->isFinal(), 404);
-
-        return \App\Http\Controllers\Admin\MeetingController::minutesResponse($application);
-    }
-
     /**
      * Shared by store() and update().
      * 1. Always save what is filled in first (so typed data and uploaded files are never lost).

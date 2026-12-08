@@ -12,19 +12,16 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Committee meeting (SSMS-UC-400, after the documents are verified).
  * - The meeting is scheduled on the verification page ("Sahkan & Jadualkan Mesyuarat", see validateSchedule()).
  * - "Tukar Tarikh Mesyuarat": the officer changes the date/time; the applicant is notified again.
- * - "Rekod Keputusan": after the meeting the officer records the result, the reason / amendments,
- *   who approved it and the minutes (summary + PDF). The result sets the final status and the
- *   applicant is notified automatically.
+ * - "Rekod Keputusan": after the meeting the officer records the result and the reason / amendments.
+ *   The decision is given by the Pegawai Bertanggungjawab chosen when the meeting was scheduled.
+ *   The result sets the final status and the applicant is notified automatically.
  */
 class MeetingController extends Controller
 {
@@ -154,10 +151,6 @@ class MeetingController extends Controller
             'result' => ['required', Rule::enum(MeetingResult::class)],
             'reason' => [Rule::requiredIf($result === MeetingResult::Ditolak), 'nullable', 'string', 'max:2000'],
             'amendments' => [Rule::requiredIf($result === MeetingResult::LulusDenganPindaan), 'nullable', 'string', 'max:2000'],
-            'approver_name' => ['required', 'string', 'max:255'],
-            'approver_position' => ['required', 'string', 'max:255'],
-            'minutes_summary' => ['required', 'string', 'max:3000'],
-            'minutes_file' => ['required', 'file', 'mimes:pdf', 'max:' . config('speed.upload.max_kb')],
             'confirm' => ['accepted'],
         ], [
             'required' => 'Sila isi :attribute.',
@@ -165,34 +158,15 @@ class MeetingController extends Controller
             'result.required' => 'Sila pilih keputusan mesyuarat.',
             'reason.required' => 'Sebab penolakan wajib diisi supaya pemohon tahu mengapa permohonan ditolak.',
             'amendments.required' => 'Sila nyatakan pindaan yang perlu dibuat oleh pemohon.',
-            'minutes_file.required' => 'Sila muat naik minit mesyuarat (PDF).',
-            'minutes_file.mimes' => 'Minit mesyuarat mesti dalam format PDF.',
-            'minutes_file.max' => 'Saiz minit mesyuarat tidak boleh melebihi ' . (config('speed.upload.max_kb') / 1024) . ' MB.',
-            'confirm.accepted' => 'Sila sahkan bahawa maklumat keputusan mesyuarat adalah tepat.',
-        ], [
-            'approver_name' => 'Nama Pelulus',
-            'approver_position' => 'Jawatan Pelulus',
-            'minutes_summary' => 'Ringkasan Minit',
+            'confirm.accepted' => 'Sila sahkan bahawa keputusan mesyuarat adalah tepat.',
         ]);
 
-        $file = $request->file('minutes_file');
-        $path = $file->storeAs(
-            'meetings/' . $application->application_id,
-            'minit-' . Str::random(10) . '.pdf',
-            config('speed.upload.disk')
-        );
-
-        $meeting = DB::transaction(function () use ($application, $data, $result, $file, $path) {
+        $meeting = DB::transaction(function () use ($application, $data, $result) {
             $meeting = $application->meeting;
             $meeting->update([
                 'result' => $result,
                 'reason' => $result === MeetingResult::Ditolak ? $data['reason'] : null,
                 'amendments' => $result === MeetingResult::LulusDenganPindaan ? $data['amendments'] : null,
-                'approver_name' => $data['approver_name'],
-                'approver_position' => $data['approver_position'],
-                'minutes_summary' => $data['minutes_summary'],
-                'minutes_file_name' => $file->getClientOriginalName(),
-                'minutes_file_path' => $path,
                 'decided_at' => now(),
                 'recorded_by_admin_id' => Auth::guard('admin')->id(),
             ]);
@@ -205,24 +179,6 @@ class MeetingController extends Controller
 
         return redirect()->route('admin.applications.show', $application)
             ->with('success', 'Keputusan mesyuarat bagi ' . $application->reference_no . ' (' . $meeting->result->label() . ') telah direkod dan pemohon telah dimaklumkan.');
-    }
-
-    /** Minutes PDF */
-    public function minutes(Application $application): Response
-    {
-        return self::minutesResponse($application);
-    }
-
-    /** Shared by the officer and the applicant download */
-    public static function minutesResponse(Application $application): Response
-    {
-        $meeting = $application->meeting;
-        abort_unless($meeting && $meeting->minutes_file_path, 404);
-
-        $disk = Storage::disk(config('speed.upload.disk'));
-        abort_unless($disk->exists($meeting->minutes_file_path), 404);
-
-        return $disk->response($meeting->minutes_file_path, $meeting->minutes_file_name);
     }
 
     /** Scheduling changes and the decision are only allowed while the application is "Dalam Semakan" */

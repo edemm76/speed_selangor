@@ -222,7 +222,7 @@
                         </form>
                     @elseif ($status === \App\Enums\ApplicationStatus::Scheduled)
                         <p class="small mb-3">
-                            Mesyuarat telah dijadualkan. Selepas mesyuarat, rekod keputusan, pelulus dan minit mesyuarat.
+                            Mesyuarat telah dijadualkan. Selepas mesyuarat, rekod keputusan mesyuarat.
                         </p>
                         <a href="{{ route('admin.meetings.create', $application) }}" class="btn btn-primary w-100">
                             <i class="bi bi-award"></i> Rekod Keputusan

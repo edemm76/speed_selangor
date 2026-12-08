@@ -11,7 +11,10 @@
 @push('styles')
     <style>
         .ss-result { cursor: pointer; }
-        .ss-result:has(input:checked) { border-color: var(--ss-orange) !important; background: #fff5f1; }
+        .ss-result { transition: border-color .15s, background-color .15s; }
+        .ss-result:hover { border-color: var(--ss-orange) !important; }
+        .ss-result:has(input:checked) { border-color: var(--ss-orange) !important; background: var(--ss-soft); box-shadow: 0 0 0 .15rem rgba(var(--ss-accent-rgb), .15); }
+        .ss-result .hint { font-size: .8rem; color: var(--ss-muted); }
     </style>
 @endpush
 
@@ -32,93 +35,68 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('admin.meetings.store', $application) }}" enctype="multipart/form-data" id="meeting-form">
+    <form method="POST" action="{{ route('admin.meetings.store', $application) }}" id="meeting-form">
         @csrf
-        <div class="row g-3">
-            <div class="col-lg-8">
+        <div class="row g-3 justify-content-center">
+            <div class="col-lg-9 col-xl-8">
                 {{-- 1. Meeting (from the schedule) --}}
                 <div class="card mb-3">
                     <div class="card-header d-flex justify-content-between align-items-center">
-                        <span>1. Maklumat Mesyuarat</span>
+                        <span><i class="bi bi-calendar-check"></i> 1. Maklumat Mesyuarat</span>
                         <a href="{{ route('admin.meetings.reschedule', $application) }}" class="small fw-normal"><i class="bi bi-calendar-event"></i> Tukar tarikh</a>
                     </div>
                     <div class="card-body">
-                        <dl class="row mb-0">
-                            <dt class="col-sm-4 text-muted fw-normal">Mesyuarat</dt>
-                            <dd class="col-sm-8">{{ $meeting->meeting_title }}</dd>
-                            <dt class="col-sm-4 text-muted fw-normal">Tarikh &amp; Masa</dt>
-                            <dd class="col-sm-8">{{ $meeting->when() }}</dd>
-                            <dt class="col-sm-4 text-muted fw-normal">Jabatan</dt>
-                            <dd class="col-sm-8">{{ $meeting->department }}</dd>
-                            <dt class="col-sm-4 text-muted fw-normal">Pegawai Bertanggungjawab</dt>
-                            <dd class="col-sm-8 mb-0">{{ $meeting->officer() }}</dd>
-                        </dl>
-                    </div>
-                </div>
-
-                {{-- 2. Approver --}}
-                <div class="card mb-3">
-                    <div class="card-header">2. Pelulus</div>
-                    <div class="card-body">
                         <div class="row g-3">
-                            <div class="col-md-6">
-                                <label for="approver_name" class="form-label">Diputuskan / Diluluskan Oleh <span class="text-danger">*</span></label>
-                                <input type="text" name="approver_name" id="approver_name" maxlength="255"
-                                       value="{{ old('approver_name') }}" placeholder="Contoh: Tuan Haji Kamal bin Hassan"
-                                       class="form-control @error('approver_name') is-invalid @enderror">
-                                @error('approver_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            <div class="col-sm-6">
+                                <div class="small text-muted">Mesyuarat</div>
+                                <div class="fw-semibold">{{ $meeting->meeting_title }}</div>
                             </div>
-                            <div class="col-md-6">
-                                <label for="approver_position" class="form-label">Jawatan <span class="text-danger">*</span></label>
-                                <input type="text" name="approver_position" id="approver_position" maxlength="255"
-                                       value="{{ old('approver_position') }}" placeholder="Contoh: Pengerusi Jawatankuasa OSC"
-                                       class="form-control @error('approver_position') is-invalid @enderror">
-                                @error('approver_position') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            <div class="col-sm-6">
+                                <div class="small text-muted">Tarikh &amp; Masa</div>
+                                <div class="fw-semibold">{{ $meeting->when() }}</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="small text-muted">Jabatan</div>
+                                <div>{{ $meeting->department }}</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="small text-muted">Pegawai Bertanggungjawab (Pelulus)</div>
+                                <div class="fw-semibold">{{ $meeting->officer_name }}</div>
+                                <div class="small text-muted">{{ $meeting->officer_position }}, {{ $meeting->officer_department }}</div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                {{-- 3. Minutes --}}
+                {{-- 2. Decision --}}
                 <div class="card mb-3">
-                    <div class="card-header">3. Minit Mesyuarat</div>
+                    <div class="card-header"><i class="bi bi-award"></i> 2. Keputusan <span class="text-danger">*</span></div>
                     <div class="card-body">
-                        <div class="mb-3">
-                            <label for="minutes_summary" class="form-label">Ringkasan Minit <span class="text-danger">*</span></label>
-                            <textarea name="minutes_summary" id="minutes_summary" rows="4" maxlength="3000"
-                                      class="form-control @error('minutes_summary') is-invalid @enderror"
-                                      placeholder="Ringkasan perbincangan mesyuarat berkaitan permohonan ini">{{ old('minutes_summary') }}</textarea>
-                            <div class="form-text">Ringkasan ini akan dipaparkan kepada pemohon.</div>
-                            @error('minutes_summary') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        </div>
-                        <label for="minutes_file" class="form-label">Fail Minit Mesyuarat (PDF) <span class="text-danger">*</span></label>
-                        <input type="file" name="minutes_file" id="minutes_file" accept=".pdf"
-                               class="form-control @error('minutes_file') is-invalid @enderror">
-                        <div class="form-text"><i class="bi bi-download"></i> Pemohon boleh memuat turun fail minit ini daripada halaman permohonan mereka.</div>
-                        @error('minutes_file') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-4">
-                {{-- 4. Result --}}
-                <div class="card mb-3">
-                    <div class="card-header">4. Keputusan <span class="text-danger">*</span></div>
-                    <div class="card-body">
-                        <div class="d-grid gap-2 mb-3">
+                        <div class="row g-2 mb-3" role="radiogroup" aria-label="Keputusan mesyuarat">
                             @foreach (\App\Enums\MeetingResult::cases() as $result)
-                                <label class="ss-result border rounded-3 p-2 d-flex gap-2 align-items-center">
-                                    <input type="radio" name="result" value="{{ $result->value }}" class="form-check-input mt-0"
-                                           @checked($selected === $result->value)>
-                                    {!! $result->badge() !!}
-                                </label>
+                                <div class="col-md-4">
+                                    <label class="ss-result border rounded-3 p-3 d-flex gap-2 align-items-start h-100">
+                                        <input type="radio" name="result" value="{{ $result->value }}" class="form-check-input mt-1"
+                                               @checked($selected === $result->value)>
+                                        <span>
+                                            {!! $result->badge() !!}
+                                            <span class="hint d-block mt-1">
+                                                @switch($result)
+                                                    @case(\App\Enums\MeetingResult::Lulus) Diluluskan tanpa syarat. @break
+                                                    @case(\App\Enums\MeetingResult::LulusDenganPindaan) Diluluskan, pemohon perlu membuat pindaan. @break
+                                                    @default Tidak diluluskan. Sebab wajib dinyatakan.
+                                                @endswitch
+                                            </span>
+                                        </span>
+                                    </label>
+                                </div>
                             @endforeach
                         </div>
                         @error('result') <div class="text-danger small mb-2">{{ $message }}</div> @enderror
 
                         <div id="box-amendments" @if ($selected !== 'lulus_pindaan') hidden @endif>
                             <label for="amendments" class="form-label">Pindaan yang Perlu Dibuat <span class="text-danger">*</span></label>
-                            <textarea name="amendments" id="amendments" rows="4" maxlength="2000"
+                            <textarea name="amendments" id="amendments" rows="3" maxlength="2000"
                                       class="form-control @error('amendments') is-invalid @enderror"
                                       placeholder="Contoh: Lebarkan jalan masuk kepada 12 meter.">{{ old('amendments') }}</textarea>
                             @error('amendments') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -126,27 +104,24 @@
 
                         <div id="box-reason" @if ($selected !== 'ditolak') hidden @endif>
                             <label for="reason" class="form-label">Sebab Penolakan <span class="text-danger">*</span></label>
-                            <textarea name="reason" id="reason" rows="4" maxlength="2000"
+                            <textarea name="reason" id="reason" rows="3" maxlength="2000"
                                       class="form-control @error('reason') is-invalid @enderror"
                                       placeholder="Wajib dinyatakan supaya pemohon tahu mengapa permohonan ditolak.">{{ old('reason') }}</textarea>
                             @error('reason') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
                     </div>
-                </div>
-
-                <div class="card mb-3">
-                    <div class="card-body">
+                    <div class="card-footer bg-white">
                         <div class="form-check">
                             <input class="form-check-input @error('confirm') is-invalid @enderror" type="checkbox" name="confirm" id="confirm" value="1" @checked(old('confirm'))>
                             <label class="form-check-label small" for="confirm">
-                                Saya mengesahkan maklumat keputusan mesyuarat ini adalah tepat. Keputusan adalah muktamad dan pemohon akan dimaklumkan.
+                                Saya mengesahkan keputusan ini tepat. Keputusan adalah muktamad dan pemohon akan dimaklumkan.
                             </label>
                         </div>
                         @error('confirm') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
-                        <button type="submit" class="btn btn-primary w-100 mt-3">
-                            <i class="bi bi-save"></i> Simpan Keputusan
-                        </button>
-                        <a href="{{ route('admin.applications.show', $application) }}" class="btn btn-outline-navy w-100 mt-2">Batal</a>
+                        <div class="d-flex flex-column flex-sm-row justify-content-end gap-2 mt-3">
+                            <a href="{{ route('admin.applications.show', $application) }}" class="btn btn-outline-navy">Batal</a>
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Simpan Keputusan</button>
+                        </div>
                     </div>
                 </div>
             </div>

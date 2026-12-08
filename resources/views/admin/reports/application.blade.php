@@ -167,14 +167,13 @@
                 <tr><td class="label">Dijadualkan Oleh</td><td>{{ $meeting->scheduledBy?->name ?? '-' }} ({{ $meeting->created_at?->format('d/m/Y') }})</td></tr>
                 @if ($meeting->isDecided())
                     <tr><td class="label">Keputusan</td><td><span class="badge bg-{{ $meeting->result->color() }}">{{ $meeting->result->label() }}</span></td></tr>
-                    <tr><td class="label">Diputuskan Oleh</td><td>{{ $meeting->approver() }}</td></tr>
+                    <tr><td class="label">Diputuskan Oleh</td><td>{{ $meeting->officer() }}</td></tr>
                     @if ($meeting->amendments)
                         <tr><td class="label">Pindaan Diperlukan</td><td>{!! nl2br(e($meeting->amendments)) !!}</td></tr>
                     @endif
                     @if ($meeting->reason)
                         <tr><td class="label">Sebab Penolakan</td><td>{!! nl2br(e($meeting->reason)) !!}</td></tr>
                     @endif
-                    <tr><td class="label">Ringkasan Minit</td><td>{!! nl2br(e($meeting->minutes_summary)) !!}</td></tr>
                     <tr><td class="label">Direkod Oleh</td><td>{{ $meeting->recordedBy?->name ?? '-' }} ({{ $meeting->decided_at?->format('d/m/Y') }})</td></tr>
                 @else
                     <tr><td class="label">Keputusan</td><td class="muted">Belum dibuat (menunggu mesyuarat)</td></tr>
