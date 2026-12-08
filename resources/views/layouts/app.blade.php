@@ -18,7 +18,13 @@
     <link href="{{ asset('css/speed.css') }}?v={{ filemtime(public_path('css/speed.css')) }}" rel="stylesheet">
     @stack('styles')
 </head>
-<body class="d-flex flex-column min-vh-100">
+@php
+    // Colour theme: teal "Portal Pegawai" for officers, navy/orange "Portal Pemohon" for applicants.
+    // Guests on the login / password pages get the theme of the role they chose.
+    $isOfficerSide = auth('admin')->check()
+        || (! auth('vendor')->check() && (request()->route('role') === 'admin' || old('role', request('role')) === 'admin'));
+@endphp
+<body class="d-flex flex-column min-vh-100 {{ $isOfficerSide ? 'theme-admin' : 'theme-vendor' }}">
 
     @include('partials.navbar')
 

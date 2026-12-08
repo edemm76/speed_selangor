@@ -2,6 +2,11 @@
    Speed Selangor Management System - theme
    Inspired by the MPKS portal: white header, navy text, orange actions,
    rounded "pill" buttons. Loaded after Bootstrap in layouts/app.blade.php.
+
+   Two colour themes (class on <body>, set in layouts/app.blade.php):
+   - .theme-vendor  Portal Pemohon: navy + orange (default, like the public MPKS portal)
+   - .theme-admin   Portal Pegawai: deep teal + teal (back office), so officers can
+                    see at a glance that they are in the officer portal
    ========================================================================== */
 
 :root {
@@ -14,6 +19,11 @@
     --ss-bg: #f4f6fa;          /* page background */
     --ss-border: #e3e7ef;
     --ss-radius: 16px;
+    --ss-soft: #e8eefb;        /* light tint: chart tracks, date tiles */
+    --ss-soft-2: #eef1f6;
+    --ss-logo-accent: #ffb199; /* icon colour on the navy logo / feature bar */
+    --ss-accent-rgb: 255, 79, 18;
+    --ss-hero-tint: linear-gradient(135deg, #e6ecf6 0%, #c7d4ea 100%);
 
     /* Bootstrap variables */
     --bs-body-font-family: 'Work Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -25,8 +35,33 @@
     --bs-secondary-color: var(--ss-muted);
 }
 
+/* ---------------- Portal Pegawai (officer) theme ---------------- */
+.theme-admin {
+    --ss-navy: #0d3b3b;        /* deep teal: headings, menu, footer */
+    --ss-navy-dark: #082a2a;
+    --ss-ink: #24383a;
+    --ss-muted: #5c7171;
+    --ss-orange: #0b7a70;      /* teal: main action buttons (white text, AA contrast) */
+    --ss-orange-dark: #08635b;
+    --ss-bg: #f1f6f5;
+    --ss-border: #dbe7e5;
+    --ss-soft: #e1f0ed;
+    --ss-soft-2: #e9f2f0;
+    --ss-logo-accent: #8fe3d6;
+    --ss-accent-rgb: 11, 122, 112;
+    --ss-hero-tint: linear-gradient(135deg, #e3f1ee 0%, #bfdcd6 100%);
+
+    --bs-body-color: var(--ss-ink);
+    --bs-link-color: var(--ss-orange-dark);
+    --bs-link-color-rgb: 8, 99, 91;
+    --bs-link-hover-color: var(--ss-navy);
+    --bs-link-hover-color-rgb: 13, 59, 59;
+    --bs-secondary-color: var(--ss-muted);
+}
+
 body {
     background: var(--ss-bg);
+    transition: background-color .25s ease;
 }
 
 h1, h2, h3, h4, h5, h6,
@@ -44,6 +79,7 @@ h1, h2, h3, h4, h5, h6,
 
 .ss-header {
     background: #fff;
+    border-top: 4px solid var(--ss-orange); /* colour strip: orange = Pemohon, teal = Pegawai */
     box-shadow: 0 2px 12px rgba(20, 40, 75, 0.08);
 }
 
@@ -64,7 +100,7 @@ h1, h2, h3, h4, h5, h6,
     height: 46px;
     border-radius: 50%;
     background: var(--ss-navy);
-    color: #ffb199;
+    color: var(--ss-logo-accent);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -202,7 +238,7 @@ h1, h2, h3, h4, h5, h6,
     --bs-btn-active-border-color: var(--ss-orange-dark);
     --bs-btn-disabled-bg: var(--ss-orange);
     --bs-btn-disabled-border-color: var(--ss-orange);
-    --bs-btn-focus-shadow-rgb: 255, 79, 18;
+    --bs-btn-focus-shadow-rgb: var(--ss-accent-rgb);
 }
 
 .btn-outline-primary {
@@ -274,7 +310,7 @@ h1, h2, h3, h4, h5, h6,
 .form-control:focus,
 .form-select:focus {
     border-color: var(--ss-orange);
-    box-shadow: 0 0 0 .2rem rgba(255, 79, 18, .15);
+    box-shadow: 0 0 0 .2rem rgba(var(--ss-accent-rgb), .15);
 }
 
 .form-check-input:checked {
@@ -346,7 +382,7 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .btn-check:focus-visible + .ss-choice {
-    box-shadow: 0 0 0 .2rem rgba(255, 79, 18, .25);
+    box-shadow: 0 0 0 .2rem rgba(var(--ss-accent-rgb), .25);
 }
 
 /* Status tabs above lists (e.g. Semua / Aktif / Digantung) */
@@ -444,7 +480,7 @@ a.stat-card:hover {
     flex-shrink: 0;
     text-align: center;
     border-radius: 10px;
-    background: #e8eefb;
+    background: var(--ss-soft);
     color: var(--ss-navy);
     padding: .3rem 0;
     line-height: 1.1;
@@ -466,7 +502,7 @@ a.stat-card:hover {
 .ss-hbar-track {
     flex: 1;
     height: 14px;
-    background: #eef1f6;
+    background: var(--ss-soft-2);
     border-radius: 7px;
     overflow: hidden;
 }
@@ -531,7 +567,7 @@ a.stat-card:hover {
     background:
         linear-gradient(180deg, #fff 0%, rgba(255, 255, 255, .9) 30%, rgba(255, 255, 255, .15) 75%),
         url('../images/hero.jpg') center 60% / cover no-repeat,
-        linear-gradient(135deg, #e6ecf6 0%, #c7d4ea 100%);
+        var(--ss-hero-tint);
 }
 
 .ss-hero-title {
@@ -579,7 +615,7 @@ a.stat-card:hover {
 
 .ss-feature i {
     font-size: 1.6rem;
-    color: #ffb199;
+    color: var(--ss-logo-accent);
 }
 
 @media (max-width: 767.98px) {

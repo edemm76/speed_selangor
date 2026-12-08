@@ -108,6 +108,9 @@
             function update() {
                 const admin = document.getElementById('role-admin').checked;
                 link.setAttribute('href', admin ? base + '?role=admin' : base);
+                // Switch the colour theme with the chosen role
+                document.body.classList.toggle('theme-admin', admin);
+                document.body.classList.toggle('theme-vendor', !admin);
             }
             document.querySelectorAll('input[name="role"]').forEach(r => r.addEventListener('change', update));
             update();

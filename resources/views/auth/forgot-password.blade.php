@@ -69,3 +69,15 @@
         </div>
     </div>
 @endsection
+@push('scripts')
+    <script>
+        // Switch the colour theme with the chosen role (teal = Pegawai, orange = Pemohon)
+        document.querySelectorAll('input[name="role"]').forEach(function (r) {
+            r.addEventListener('change', function () {
+                const admin = document.getElementById('role-admin').checked;
+                document.body.classList.toggle('theme-admin', admin);
+                document.body.classList.toggle('theme-vendor', !admin);
+            });
+        });
+    </script>
+@endpush
