@@ -2,19 +2,20 @@
 
 namespace App\Enums;
 
+/**
+ * Permit type. The system handles Kebenaran Merancang (KM) applications for the
+ * Jabatan Perancang Bandar only (scope confirmed by the supervisor).
+ * More types can be added here later (label + required documents).
+ */
 enum PermitType: string
 {
     case KebenaranMerancang = 'kebenaran_merancang';
-    case PelanBangunan = 'pelan_bangunan';
-    case UbahsuaiRumah = 'ubahsuai_rumah';
 
     /** Malay label shown in the UI */
     public function label(): string
     {
         return match ($this) {
             self::KebenaranMerancang => 'Kebenaran Merancang (KM)',
-            self::PelanBangunan => 'Pelan Bangunan',
-            self::UbahsuaiRumah => 'Ubahsuai Rumah',
         };
     }
 
@@ -30,17 +31,6 @@ enum PermitType: string
                 'geran_tanah' => 'Salinan Geran Tanah',
                 'pelan_lokasi' => 'Pelan Lokasi / Tapak',
                 'laporan_cadangan' => 'Laporan Cadangan Pemajuan',
-            ],
-            self::PelanBangunan => [
-                'borang_permohonan' => 'Borang Permohonan',
-                'geran_tanah' => 'Salinan Geran Tanah',
-                'pelan_bangunan' => 'Pelan Bangunan',
-                'surat_kelulusan_km' => 'Surat Kelulusan KM',
-            ],
-            self::UbahsuaiRumah => [
-                'borang_permohonan' => 'Borang Permohonan',
-                'geran_tanah' => 'Salinan Geran Tanah',
-                'pelan_ubahsuai' => 'Pelan Ubahsuai',
             ],
         };
     }

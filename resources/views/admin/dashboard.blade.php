@@ -328,8 +328,10 @@
         {{-- Chart 3 + 4: permit type and meeting results --}}
         <div class="col-lg-5">
             <div class="card h-100">
-                <div class="card-header">Jenis Permit &amp; Keputusan Mesyuarat</div>
+                <div class="card-header">{{ $permitChart->count() > 1 ? 'Jenis Permit & Keputusan Mesyuarat' : 'Keputusan Mesyuarat' }}</div>
                 <div class="card-body">
+                    {{-- Permit type breakdown only when there is more than one type (now KM only) --}}
+                    @if ($permitChart->count() > 1)
                     @foreach ($permitChart as $row)
                         <a href="{{ route('admin.applications.index', ['permit' => $row['type']->value]) }}" class="d-block text-decoration-none text-body mb-3">
                             <div class="d-flex justify-content-between small mb-1">
@@ -343,6 +345,7 @@
                     @endforeach
 
                     <hr>
+                    @endif
                     <div class="small text-muted mb-2">Keputusan mesyuarat ({{ $meetingTotal }} rekod)</div>
                     @if ($meetingTotal)
                         <div class="progress mb-2" style="height: 14px" role="img"
@@ -351,11 +354,20 @@
                                 <div class="progress-bar bg-{{ $r['result']->color() }}" style="width: {{ $r['total'] / $meetingTotal * 100 }}%"></div>
                             @endforeach
                         </div>
-                        <div class="d-flex flex-wrap gap-3 small">
+                        <div class="d-flex flex-wrap gap-3 small mb-3">
                             @foreach ($meetingChart as $r)
                                 <span><span class="stat-dot bg-{{ $r['result']->color() }} align-middle"></span> {{ $r['result']->label() }} <strong>{{ $r['total'] }}</strong></span>
                             @endforeach
                         </div>
+                        @foreach ($meetingChart as $r)
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>{{ $r['result']->label() }}</span>
+                                <span class="fw-semibold">{{ $r['total'] }} <span class="text-muted fw-normal">({{ round($r['total'] / $meetingTotal * 100) }}%)</span></span>
+                            </div>
+                            <div class="progress mb-3" style="height: 8px">
+                                <div class="progress-bar bg-{{ $r['result']->color() }}" style="width: {{ $r['total'] / $meetingTotal * 100 }}%"></div>
+                            </div>
+                        @endforeach
                     @else
                         <p class="small text-muted mb-0">Belum ada keputusan mesyuarat direkodkan.</p>
                     @endif

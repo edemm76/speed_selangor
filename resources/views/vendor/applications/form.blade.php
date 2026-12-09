@@ -2,18 +2,16 @@
 
 @php
     $isNew = ! $application->exists;
-    $selected = old('permit_type', $application->permit_type?->value);
+    // Only one permit type (KM): it is chosen automatically
+    $permitCases = \App\Enums\PermitType::cases();
+    $selected = old('permit_type', $application->permit_type?->value ?? (count($permitCases) === 1 ? $permitCases[0]->value : null));
     $maxKb = config('speed.upload.max_kb');
     $accept = collect(config('speed.upload.mimes'))->map(fn ($m) => '.' . $m)->implode(',');
     $permitIcons = [
         'kebenaran_merancang' => 'bi-map',
-        'pelan_bangunan' => 'bi-building',
-        'ubahsuai_rumah' => 'bi-house-gear',
     ];
     $permitHints = [
-        'kebenaran_merancang' => 'Kebenaran merancang untuk pemajuan tanah',
-        'pelan_bangunan' => 'Kelulusan pelan bangunan baharu',
-        'ubahsuai_rumah' => 'Ubahsuai atau tambahan pada rumah sedia ada',
+        'kebenaran_merancang' => 'Kebenaran merancang untuk pemajuan tanah (Jabatan Perancang Bandar)',
     ];
 @endphp
 
@@ -43,8 +41,8 @@
             <div class="card-header">1. Jenis Permit <span class="text-danger">*</span></div>
             <div class="card-body">
                 <div class="row g-3">
-                    @foreach (\App\Enums\PermitType::cases() as $permit)
-                        <div class="col-md-4">
+                    @foreach ($permitCases as $permit)
+                        <div class="{{ count($permitCases) === 1 ? 'col-md-8 col-lg-6' : 'col-md-4' }}">
                             <input type="radio" class="btn-check" name="permit_type" id="permit-{{ $permit->value }}"
                                    value="{{ $permit->value }}" autocomplete="off" @checked($selected === $permit->value)>
                             <label class="ss-choice w-100 h-100" for="permit-{{ $permit->value }}">

@@ -1,6 +1,8 @@
-Fail untuk demo Semakan (Speed Selangor)
+Fail untuk demo Speed Selangor (Kebenaran Merancang)
 
-01, 02, 03  -> muat naik semasa pemohon membuat permohonan Ubahsuai Rumah
-04          -> salinan geran BAHARU, dimuat naik semasa Hantar Semula
+01, 02, 03, 04 -> muat naik semasa pemohon membuat permohonan Kebenaran Merancang (KM)
+                  01 Borang Permohonan, 02 Salinan Geran Tanah,
+                  03 Pelan Lokasi / Tapak, 04 Laporan Cadangan Pemajuan
+05             -> salinan geran BAHARU, dimuat naik semasa Hantar Semula
 
 Semua dokumen adalah rekaan untuk ujian sahaja.

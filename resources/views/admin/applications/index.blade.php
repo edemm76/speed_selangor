@@ -52,11 +52,13 @@
                 @if ($currentStatus)
                     <input type="hidden" name="status" value="{{ $currentStatus }}">
                 @endif
-                <div class="col-md-6">
+                <div class="{{ count(\App\Enums\PermitType::cases()) > 1 ? 'col-md-6' : 'col-md-9' }}">
                     <label for="q" class="form-label small">Carian</label>
                     <input type="search" name="q" id="q" value="{{ $filters['q'] ?? '' }}" class="form-control"
                            placeholder="No. fail, tajuk projek, nama pemohon, syarikat, No. KP atau SSM">
                 </div>
+                {{-- Permit filter only when there is more than one permit type (now KM only) --}}
+                @if (count(\App\Enums\PermitType::cases()) > 1)
                 <div class="col-md-3">
                     <label for="permit" class="form-label small">Jenis Permit</label>
                     <select name="permit" id="permit" class="form-select">
@@ -68,6 +70,7 @@
                         @endforeach
                     </select>
                 </div>
+                @endif
                 <div class="col-md-3 d-flex gap-2">
                     <button type="submit" class="btn btn-navy flex-grow-1"><i class="bi bi-search"></i> Cari</button>
                     @if (! empty($filters['q']) || ! empty($filters['permit']))
