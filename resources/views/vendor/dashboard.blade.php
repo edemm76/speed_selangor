@@ -118,7 +118,7 @@
                                             @if ($app->current_status->isFinal())
                                                 <span class="text-muted">Selesai &middot; {{ $app->daysElapsed() }} hari</span>
                                             @else
-                                                {{ $app->daysElapsed() }} hari
+                                                {{ $app->daysElapsed() }} / {{ config('speed.target_days') }} hari
                                             @endif
                                         </td>
                                         <td class="text-end">
@@ -185,7 +185,7 @@
                         <li>Klik <strong>Permohonan Baharu</strong> dan pilih jenis permit.</li>
                         <li>Isi maklumat projek, pin lokasi tapak pada peta dan muat naik semua dokumen wajib (PDF/JPG/PNG, maks. {{ config('speed.upload.max_kb') / 1024 }} MB).</li>
                         <li>Hantar permohonan dan simpan nombor fail.</li>
-                        <li>Pantau status: <strong>Dihantar</strong> &rarr; <strong>Dalam Semakan</strong> (mesyuarat dijadualkan) &rarr; <strong>Keputusan</strong>. Anda akan dimaklumkan melalui notifikasi.</li>
+                        <li>Pantau status: <strong>Dihantar</strong> &rarr; <strong>Dalam Semakan</strong> (mesyuarat dijadualkan) &rarr; <strong>Keputusan</strong>. Sasaran pemprosesan ialah <strong>{{ config('speed.target_days') }} hari</strong>. Anda akan dimaklumkan melalui notifikasi.</li>
                     </ol>
                 </div>
             </div>

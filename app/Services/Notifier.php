@@ -29,7 +29,8 @@ class Notifier
                 self::toAdmins($application, 'Permohonan Baharu',
                     "Permohonan baharu {$ref} ({$application->permit_type->label()}) telah dihantar oleh {$vendorName}. Sila mulakan semakan.");
                 self::toVendor($application, 'Permohonan Berjaya Dihantar',
-                    "Permohonan {$ref} bagi \"{$application->project_title}\" telah berjaya dihantar. Anda akan dimaklumkan setiap kali status permohonan dikemas kini.");
+                    "Permohonan {$ref} bagi \"{$application->project_title}\" telah berjaya dihantar. Sasaran pemprosesan ialah "
+                    . config('speed.target_days') . ' hari. Anda akan dimaklumkan setiap kali status permohonan dikemas kini.');
             } elseif ($status === ApplicationStatus::UnderReview) {
                 self::toAdmins($application, 'Permohonan Dihantar Semula',
                     "Permohonan {$ref} telah dikemas kini dan dihantar semula oleh {$vendorName}. Sila semak semula di menu Semakan.");

@@ -220,6 +220,9 @@ class SpeedSelangorSeeder extends Seeder
 
         // Meeting reminders to officers (tomorrow's meeting, meeting held without a decision)
         Artisan::call('speed:meeting-reminders');
+
+        // Alerts to officers for applications past the 14-day target (0004, 0006, 0014)
+        Artisan::call('speed:notify-overdue');
     }
 
     /* ======================================================================

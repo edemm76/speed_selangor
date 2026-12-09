@@ -110,7 +110,12 @@
                                     <td class="small text-nowrap">
                                         {{ $application->submitted_at?->format('d/m/Y') ?? 'Belum dihantar' }}
                                     </td>
-                                    <td class="pe-4">{!! $application->current_status->badge() !!}</td>
+                                    <td class="pe-4">
+                                        {!! $application->current_status->badge() !!}
+                                        @if ($application->isOverdue())
+                                            <div class="small text-danger fw-semibold">Melebihi {{ config('speed.target_days') }} hari</div>
+                                        @endif
+                                    </td>
                                 </tr>
                             @empty
                                 <tr>

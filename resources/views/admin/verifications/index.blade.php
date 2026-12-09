@@ -78,8 +78,13 @@
                                     @if ($m->isPastWithoutDecision())
                                         <div class="text-danger">Mesyuarat telah berlalu, sila rekod keputusan</div>
                                     @endif
+                                @elseif ($app->isOverdue())
+                                    <span class="text-nowrap text-danger fw-semibold"><i class="bi bi-exclamation-octagon"></i> {{ $app->daysElapsed() }} / {{ config('speed.target_days') }} hari</span>
                                 @else
-                                    <span class="text-nowrap">{{ $app->daysElapsed() }} hari</span>
+                                    <span class="text-nowrap">{{ $app->daysElapsed() }} / {{ config('speed.target_days') }} hari</span>
+                                @endif
+                                @if ($app->isOverdue() && $app->meeting && $status === \App\Enums\ApplicationStatus::Scheduled)
+                                    <div class="text-danger small"><i class="bi bi-exclamation-octagon"></i> Melebihi {{ config('speed.target_days') }} hari ({{ $app->daysElapsed() }} hari)</div>
                                 @endif
                             </td>
                             <td>

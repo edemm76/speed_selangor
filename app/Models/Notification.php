@@ -41,6 +41,7 @@ class Notification extends Model
             'Permohonan Ditolak' => ['bi-x-circle', 'danger'],
             'Peringatan Mesyuarat Esok' => ['bi-alarm', 'primary'],
             'Keputusan Mesyuarat Belum Direkod' => ['bi-alarm', 'danger'],
+            'Melebihi Tempoh Sasaran' => ['bi-exclamation-octagon', 'danger'],
             default => ['bi-bell', 'secondary'],
         };
     }

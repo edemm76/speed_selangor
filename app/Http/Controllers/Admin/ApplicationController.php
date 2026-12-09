@@ -31,8 +31,8 @@ class ApplicationController extends Controller
 
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
-            // a status value, or "in_progress" (not decided yet)
-            'status' => ['nullable', Rule::in($statuses->map->value->push('in_progress')->all())],
+            // a status value, "in_progress" (not decided yet) or "overdue" (past the 14-day target)
+            'status' => ['nullable', Rule::in($statuses->map->value->push('in_progress', 'overdue')->all())],
             'permit' => ['nullable', Rule::enum(PermitType::class)],
         ]);
 
@@ -53,12 +53,15 @@ class ApplicationController extends Controller
                 });
             })
             ->when($filters['status'] ?? null, function ($query, $status) {
-                $status === 'in_progress'
-                    ? $query->inProgress()
-                    : $query->where('current_status', $status);
+                match ($status) {
+                    'overdue' => $query->overdue(),
+                    'in_progress' => $query->inProgress(),
+                    default => $query->where('current_status', $status),
+                };
             })
             ->when($filters['permit'] ?? null, fn ($query, $permit) => $query->where('permit_type', $permit))
-            ->orderBy('submitted_at', 'desc')
+            // Overdue list: oldest first (most urgent on top). Otherwise newest first.
+            ->orderBy('submitted_at', ($filters['status'] ?? null) === 'overdue' ? 'asc' : 'desc')
             ->paginate(10)
             ->withQueryString();
 
@@ -75,6 +78,7 @@ class ApplicationController extends Controller
             'counts' => $counts,
             'total' => $counts->sum(),
             'inProgressCount' => Application::inProgress()->count(),
+            'overdueCount' => Application::overdue()->count(),
         ]);
     }
 

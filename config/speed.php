@@ -13,6 +13,10 @@ return [
     'full_name' => 'Sistem Pengurusan Speed Selangor',
     'council' => env('SPEED_COUNCIL', 'Majlis Perbandaran Kuala Selangor'),
 
+    // Speed Selangor processing target (days). Applications older than this
+    // (since submission) and not yet decided are "Melebihi 14 Hari" (overdue).
+    'target_days' => (int) env('SPEED_TARGET_DAYS', 14),
+
     // Prefix for the file number (No. Fail) given on submit, e.g. MPKS/0001
     'reference_prefix' => 'MPKS',
 

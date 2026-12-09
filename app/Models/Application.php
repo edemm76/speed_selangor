@@ -99,6 +99,13 @@ class Application extends Model
         ]);
     }
 
+    /** In progress and older than the Speed Selangor target (default 14 days) */
+    public function scopeOverdue(Builder $query): Builder
+    {
+        return $query->inProgress()
+            ->where('submitted_at', '<', now()->subDays(config('speed.target_days')));
+    }
+
     /**
      * Under review again because the applicant resubmitted after "Tindakan Diperlukan":
      * the latest status history row was made by the applicant (no officer ID).
@@ -173,6 +180,21 @@ class Application extends Model
         }
 
         return (int) $this->submitted_at->diffInDays($this->decidedAt() ?? now());
+    }
+
+    /** Days left before the target (negative = overdue) */
+    public function daysRemaining(): int
+    {
+        return config('speed.target_days') - $this->daysElapsed();
+    }
+
+    /** Still not decided and past the Speed Selangor target */
+    public function isOverdue(): bool
+    {
+        return $this->submitted_at !== null
+            && ! $this->current_status->isFinal()
+            && $this->current_status !== ApplicationStatus::Draft
+            && $this->daysElapsed() > config('speed.target_days');
     }
 
     /** When the officer last asked for more information (null if never) */

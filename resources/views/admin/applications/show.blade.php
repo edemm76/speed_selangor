@@ -59,6 +59,18 @@
         </div>
     </div>
 
+    {{-- 14-day target warning (shown together with any other message) --}}
+    @if ($application->isOverdue())
+        <div class="alert alert-danger d-flex gap-2 align-items-start">
+            <i class="bi bi-exclamation-octagon-fill fs-5"></i>
+            <div>
+                <strong>Melebihi sasaran {{ config('speed.target_days') }} hari.</strong>
+                Permohonan ini telah {{ $application->daysElapsed() }} hari sejak dihantar
+                (lewat {{ abs($application->daysRemaining()) }} hari) dan masih berstatus "{{ $status->label() }}". Sila ambil tindakan segera.
+            </div>
+        </div>
+    @endif
+
     @if ($application->isResubmitted())
         <div class="alert alert-warning">
             <i class="bi bi-arrow-repeat"></i> Pemohon telah <strong>menghantar semula</strong> permohonan ini pada
@@ -277,7 +289,7 @@
                 </div>
             </div>
 
-            @include('partials.processing-time', ['application' => $application])
+            @include('partials.processing-time', ['application' => $application, 'forOfficer' => true])
 
             {{-- Status timeline (newest first) --}}
             <div class="card mb-3">

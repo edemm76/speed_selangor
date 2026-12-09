@@ -83,10 +83,14 @@
         <table class="meta" style="margin-top: 8px;">
             <tr>
                 <td style="width: 33%;"><span class="muted">Tarikh dihantar:</span> {{ $application->submitted_at?->format('d/m/Y') }}</td>
-                <td style="width: 33%;"><span class="muted">Tempoh proses:</span> {{ $days }} hari</td>
+                <td style="width: 33%;"><span class="muted">Tempoh proses:</span>
+                    <span class="{{ $days <= config('speed.target_days') ? 'ok' : 'late' }}">{{ $days }} hari</span> / sasaran {{ config('speed.target_days') }} hari
+                </td>
                 <td style="text-align: right;">
                     @if ($status->isFinal())
-                        <span class="ok">Selesai pada {{ $application->decidedAt()?->format('d/m/Y') }}</span>
+                        <span class="{{ $days <= config('speed.target_days') ? 'ok' : 'late' }}">Selesai {{ $days <= config('speed.target_days') ? 'dalam' : 'melebihi' }} sasaran ({{ $application->decidedAt()?->format('d/m/Y') }})</span>
+                    @elseif ($application->isOverdue())
+                        <span class="late">Melebihi sasaran {{ abs($application->daysRemaining()) }} hari</span>
                     @elseif ($meeting)
                         <span class="muted">Mesyuarat: {{ $meeting->meeting_at->format('d/m/Y, g:i a') }}</span>
                     @else

@@ -47,6 +47,9 @@ class DashboardController extends Controller
             'upcoming' => Meeting::pending()->where('meeting_at', '>=', now())->count(),
             'finished' => $finished->count(),
             'avg_days' => $days->isEmpty() ? null : round($days->avg(), 1),
+            'overdue' => Application::overdue()->count(),
+            'within_target' => $days->isEmpty() ? null
+                : (int) round($days->filter(fn ($d) => $d <= config('speed.target_days'))->count() / $days->count() * 100),
             'vendors' => Vendor::count(),
             'suspended_vendors' => Vendor::where('status', VendorStatus::Suspended)->count(),
         ];
@@ -61,6 +64,13 @@ class DashboardController extends Controller
         // Meetings already held without a recorded decision
         $pastNoDecision = Meeting::pending()->where('meeting_at', '<', now())->count();
         $pending = ($byStatus[ApplicationStatus::Submitted->value] ?? 0) + ($byStatus[ApplicationStatus::UnderReview->value] ?? 0);
+
+        // Applications past the 14-day target, oldest first (most urgent on top)
+        $overdue = Application::overdue()
+            ->with(['vendor', 'statusHistories', 'meeting'])
+            ->orderBy('submitted_at')
+            ->take(5)
+            ->get();
 
         // Meetings waiting for a decision, nearest first (past ones without a decision come first)
         $meetings = Meeting::pending()
@@ -111,7 +121,7 @@ class DashboardController extends Controller
         $unread = $admin->userNotifications()->unread()->count();
 
         return view('admin.dashboard', compact(
-            'admin', 'stats', 'queue', 'pending', 'pastNoDecision', 'meetings',
+            'admin', 'stats', 'queue', 'pending', 'pastNoDecision', 'meetings', 'overdue',
             'statusChart', 'monthChart', 'permitChart', 'meetingChart',
             'notifications', 'unread'
         ));

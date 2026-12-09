@@ -41,6 +41,9 @@
             @if ($resubmitted)
                 <span class="badge bg-warning-subtle text-warning-emphasis"><i class="bi bi-arrow-repeat"></i> Dihantar semula</span>
             @endif
+            @if ($application->isOverdue())
+                <span class="badge bg-danger"><i class="bi bi-exclamation-octagon"></i> Melebihi {{ config('speed.target_days') }} hari</span>
+            @endif
         </div>
     </div>
 
@@ -165,7 +168,7 @@
         </div>
 
         <div class="col-lg-4">
-            @include('partials.processing-time', ['application' => $application])
+            @include('partials.processing-time', ['application' => $application, 'forOfficer' => true])
 
             {{-- Status timeline (newest first) --}}
             <div class="card mb-3">
