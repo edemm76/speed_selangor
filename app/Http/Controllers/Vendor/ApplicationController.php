@@ -179,6 +179,8 @@ class ApplicationController extends Controller
 
         $data = $request->validate([
             'project_description' => ['required', 'string', 'max:2000'],
+            'lot_no' => ['required', 'string', 'max:100'],
+            'mukim' => ['required', 'string', 'max:100'],
             'site_address' => ['required', 'string', 'max:500'],
             'latitude' => ['required', 'numeric', 'between:' . implode(',', config('speed.location.lat'))],
             'longitude' => ['required', 'numeric', 'between:' . implode(',', config('speed.location.lng'))],
@@ -203,6 +205,8 @@ class ApplicationController extends Controller
         DB::transaction(function () use ($request, $application, $data, $docTypes) {
             $application->update([
                 'project_description' => $data['project_description'],
+                'lot_no' => $data['lot_no'],
+                'mukim' => $data['mukim'],
                 'site_address' => $data['site_address'],
                 'latitude' => $data['latitude'],
                 'longitude' => $data['longitude'],
@@ -261,6 +265,8 @@ class ApplicationController extends Controller
             'project_title' => ['required', 'string', 'max:255'],
             'project_description' => ['nullable', 'string', 'max:2000'],
             'site_address' => ['nullable', 'string', 'max:500'],
+            'lot_no' => ['nullable', 'string', 'max:100'],
+            'mukim' => ['nullable', 'string', 'max:100'],
             // Map pin, must be inside Selangor (required on submit, see below)
             'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'between:' . implode(',', config('speed.location.lat'))],
             'longitude' => ['nullable', 'required_with:latitude', 'numeric', 'between:' . implode(',', config('speed.location.lng'))],
@@ -277,6 +283,8 @@ class ApplicationController extends Controller
                 'project_title' => $request->input('project_title'),
                 'project_description' => $request->input('project_description'),
                 'site_address' => (string) $request->input('site_address'),
+                'lot_no' => $request->input('lot_no'),
+                'mukim' => $request->input('mukim'),
                 'latitude' => $request->input('latitude'),
                 'longitude' => $request->input('longitude'),
             ])->save();
@@ -301,11 +309,15 @@ class ApplicationController extends Controller
         $check = Validator::make([
             'project_description' => $application->project_description,
             'site_address' => $application->site_address,
+            'lot_no' => $application->lot_no,
+            'mukim' => $application->mukim,
             'latitude' => $application->latitude,
             'declaration' => $request->input('declaration'),
         ], [
             'project_description' => ['required'],
             'site_address' => ['required'],
+            'lot_no' => ['required'],
+            'mukim' => ['required'],
             'latitude' => ['required'],
             'declaration' => ['accepted'],
         ], $this->messages(), $this->attributes());
@@ -394,6 +406,8 @@ class ApplicationController extends Controller
             'project_title' => 'Tajuk Projek',
             'project_description' => 'Keterangan Projek',
             'site_address' => 'Alamat Tapak',
+            'lot_no' => 'No. Lot / PT',
+            'mukim' => 'Mukim',
             'latitude' => 'Latitud',
             'longitude' => 'Longitud',
         ];

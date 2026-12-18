@@ -120,8 +120,11 @@ class DashboardController extends Controller
             ->get();
         $unread = $admin->userNotifications()->unread()->count();
 
+        // Still in progress with only a few working days left (reminder window)
+        $nearDeadline = Application::inProgress()->with(['statusHistories', 'meeting'])->get()->filter->isNearDeadline()->count();
+
         return view('admin.dashboard', compact(
-            'admin', 'stats', 'queue', 'pending', 'pastNoDecision', 'meetings', 'overdue',
+            'admin', 'stats', 'queue', 'pending', 'pastNoDecision', 'meetings', 'overdue', 'nearDeadline',
             'statusChart', 'monthChart', 'permitChart', 'meetingChart',
             'notifications', 'unread'
         ));

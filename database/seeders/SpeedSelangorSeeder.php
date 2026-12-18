@@ -114,7 +114,7 @@ class SpeedSelangorSeeder extends Seeder
         // MPKS/0004 Dalam Semakan: meeting in 6 days (the date was changed once)
         $this->application($v['binaan'], PermitType::KebenaranMerancang,
             'Cadangan Pembinaan Gudang Simpanan Satu Tingkat', 'Lot 3030, Kawasan Perindustrian Bukit Rotan, 45700 Kuala Selangor',
-            20, [[S::Submitted], [S::UnderReview, 1], [S::Scheduled, 1]],
+            28, [[S::Submitted], [S::UnderReview, 1], [S::Scheduled, 1]],
             ['no' => '25/2026', 'at' => now()->addDays(6)->setTime(10, 0), 'first_at' => now()->subDays(4)->setTime(10, 0),
              'reschedule_reason' => 'Mesyuarat ditangguhkan kerana pengerusi bertugas di luar daerah.']);
 
@@ -124,10 +124,10 @@ class SpeedSelangorSeeder extends Seeder
             12, [[S::Submitted], [S::UnderReview, 1], [S::Scheduled, 1], [S::Approved, 1]],
             ['result' => MeetingResult::Lulus, 'no' => '21/2026']);
 
-        // MPKS/0006 Semakan Dokumen (documents being checked)
+        // MPKS/0006 Semakan Dokumen (documents being checked), past the target
         $this->application($v['teguh'], PermitType::KebenaranMerancang,
             'Cadangan Pembinaan Surau Kampung 1 Tingkat', 'Lot 99, Kampung Kuantan, 45000 Kuala Selangor',
-            18, [[S::Submitted], [S::UnderReview, 1]]);
+            26, [[S::Submitted], [S::UnderReview, 1]]);
 
         // MPKS/0007 Ditolak at the meeting
         $this->application($v['teguh'], PermitType::KebenaranMerancang,
@@ -151,10 +151,10 @@ class SpeedSelangorSeeder extends Seeder
             'Cadangan Pembangunan 24 Unit Rumah Teres Satu Tingkat', 'Lot 2045 & 2046, Mukim Jeram, 45800 Kuala Selangor',
             1, [[S::Submitted]]);
 
-        // MPKS/0011 Dihantar semula after Tindakan Diperlukan (back in review)
+        // MPKS/0011 Dihantar semula after Tindakan Diperlukan (back in review), near the target (reminder)
         $this->application($v['rahim'], PermitType::KebenaranMerancang,
             'Cadangan Tukar Guna Rumah Kediaman kepada Taska', 'No. 33, Jalan Seri Tanjung 4, Taman Seri Tanjung, 45500 Tanjong Karang',
-            8, [[S::Submitted], [S::UnderReview, 1],
+            18, [[S::Submitted], [S::UnderReview, 1],
                 [S::ActionRequired, 1, 'Dokumen perlu dikemas kini: Pelan Lokasi / Tapak. Pelan tidak menunjukkan ruang letak kereta dan kawasan menurunkan kanak-kanak.'],
                 [S::UnderReview, 3, 'Permohonan dihantar semula oleh pemohon selepas pembetulan. Catatan pemohon: Pelan tapak telah dikemas kini dengan ruang letak kereta.', true, ['pelan_lokasi']]]);
 
@@ -173,7 +173,7 @@ class SpeedSelangorSeeder extends Seeder
         // MPKS/0014 Dalam Semakan: meeting held yesterday, decision not recorded yet
         $this->application($v['hijau'], PermitType::KebenaranMerancang,
             'Cadangan Pembangunan Taman Perumahan Mampu Milik', 'Lot 5120, Mukim Ijok, 45600 Kuala Selangor',
-            16, [[S::Submitted], [S::UnderReview, 2], [S::Scheduled, 3]],
+            25, [[S::Submitted], [S::UnderReview, 2], [S::Scheduled, 3]],
             ['no' => '23/2026', 'at' => now()->subDay()->setTime(10, 0)]);
 
         // MPKS/0015 Diluluskan (Lulus) in 9 days
@@ -182,13 +182,13 @@ class SpeedSelangorSeeder extends Seeder
             25, [[S::Submitted], [S::UnderReview, 2], [S::Scheduled, 3], [S::Approved, 4]],
             ['result' => MeetingResult::Lulus, 'no' => '18/2026']);
 
-        // MPKS/0016 Diluluskan after a resubmission, in 18 days
+        // MPKS/0016 Diluluskan after a resubmission, in 24 days (past the target: "not met" in the compliance table)
         $this->application($v['teknik'], PermitType::KebenaranMerancang,
             'Cadangan Pembinaan Bengkel Kenderaan Berat', 'Lot 310, Jalan Kuala Selangor - Klang, 45000 Kuala Selangor',
             30, [[S::Submitted], [S::UnderReview, 1],
                 [S::ActionRequired, 2, 'Dokumen perlu dikemas kini: Pelan Lokasi / Tapak. Pelan tidak menunjukkan laluan masuk kecemasan dan zon penampan.'],
                 [S::UnderReview, 4, 'Permohonan dihantar semula oleh pemohon selepas pembetulan. Catatan pemohon: Pelan tapak telah dipinda.', true, ['pelan_lokasi']],
-                [S::Scheduled, 2], [S::Approved, 9]],
+                [S::Scheduled, 2], [S::Approved, 15]],
             ['result' => MeetingResult::Lulus, 'no' => '17/2026']);
 
         // MPKS/0017 Lulus dengan Pindaan
@@ -198,10 +198,10 @@ class SpeedSelangorSeeder extends Seeder
             ['result' => MeetingResult::LulusDenganPindaan, 'no' => '20/2026',
              'amendments' => 'Anjakkan bangunan sekurang-kurangnya 3 meter dari sempadan lot belakang dan sediakan longkang di sepanjang sempadan.']);
 
-        // MPKS/0018 Lulus dengan Pindaan
+        // MPKS/0018 Lulus dengan Pindaan, in 22 days (past the target)
         $this->application($v['sinar'], PermitType::KebenaranMerancang,
             'Cadangan Pembangunan Bercampur Rumah Kedai dan Pangsapuri', 'Lot 880, Jalan Bukit Melawati, 45000 Kuala Selangor',
-            28, [[S::Submitted], [S::UnderReview, 2], [S::Scheduled, 3], [S::Approved, 6]],
+            30, [[S::Submitted], [S::UnderReview, 2], [S::Scheduled, 3], [S::Approved, 17]],
             ['result' => MeetingResult::LulusDenganPindaan, 'no' => '18/2026',
              'amendments' => 'Lebarkan jalan masuk utama kepada 20 meter dan tambah rezab kawasan lapang kepada 10% daripada keluasan tapak.']);
 
@@ -221,13 +221,41 @@ class SpeedSelangorSeeder extends Seeder
         // Meeting reminders to officers (tomorrow's meeting, meeting held without a decision)
         Artisan::call('speed:meeting-reminders');
 
-        // Alerts to officers for applications past the 14-day target (0004, 0006, 0014)
+        // Reminder to officers: 2 working days left before the target (e.g. 0011)
+        Artisan::call('speed:deadline-reminders');
+
+        // Alerts to officers for applications past the 14-working-day target (0004, 0006, 0014)
         Artisan::call('speed:notify-overdue');
     }
 
     /* ======================================================================
        Helpers
        ====================================================================== */
+
+    /**
+     * Lot number, mukim and zone for the sample data, taken from the site address.
+     * (Zones are sample names from config('speed.zones'); the real split is set by the department.)
+     */
+    private function landDetails(string $address): array
+    {
+        static $pt = 4100;
+        $lot = preg_match('/\bLot\s+([\d]+(?:\s*&\s*\d+)?)/i', $address, $m) ? 'Lot ' . $m[1] : 'PT ' . $pt++;
+
+        $mukim = match (true) {
+            str_contains($address, 'Jeram') || str_contains($address, 'Sungai Sembilang') => 'Jeram',
+            str_contains($address, 'Ijok') || str_contains($address, 'Bestari Jaya') => 'Ijok',
+            str_contains($address, 'Tanjong Karang') || str_contains($address, 'Sabak Bernam') => 'Tanjong Karang',
+            default => 'Kuala Selangor',
+        };
+        $zones = config('speed.zones');
+        $zone = match ($mukim) {
+            'Kuala Selangor' => $zones[0],
+            'Jeram', 'Ijok' => $zones[1],
+            default => $zones[2],
+        };
+
+        return ['lot_no' => $lot, 'mukim' => $mukim, 'zone' => $zone];
+    }
 
     private function company(string $name, string $ssm, string $pic, string $email, string $phone, string $address, VendorStatus $status = VendorStatus::Active): Vendor
     {
@@ -278,6 +306,7 @@ class SpeedSelangorSeeder extends Seeder
             'project_title' => $title,
             'project_description' => $this->description($permit, $title),
             'site_address' => $address,
+            ...$this->landDetails($address),
             // site pin near the town in the address (inside Kuala Selangor district)
             'latitude' => $this->pin($address)[0],
             'longitude' => $this->pin($address)[1],

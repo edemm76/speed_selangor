@@ -102,6 +102,7 @@ Route::prefix('admin')
         Route::get('/applications', [Admin\ApplicationController::class, 'index'])->name('applications.index');
         Route::get('/applications/{application}', [Admin\ApplicationController::class, 'show'])->name('applications.show');
         Route::patch('/applications/{application}/status', [Admin\ApplicationController::class, 'updateStatus'])->name('applications.status');
+        Route::patch('/applications/{application}/zone', [Admin\ApplicationController::class, 'updateZone'])->name('applications.zone');
         Route::get('/applications/{application}/documents/{document}', [Admin\ApplicationController::class, 'document'])
             ->name('applications.document');
 
@@ -124,6 +125,9 @@ Route::prefix('admin')
         Route::post('/verifications/{application}', [Admin\VerificationController::class, 'store'])->name('verifications.store');
 
         // SSMS-UC-200: applicant list, suspend / reactivate
+        // Deadline compliance table for ISO (met / not met per file), with CSV export
+        Route::get('/pematuhan-tempoh', [Admin\ComplianceController::class, 'index'])->name('compliance.index');
+
         Route::get('/vendors', [Admin\VendorController::class, 'index'])->name('vendors.index');
         Route::get('/vendors/{vendor}', [Admin\VendorController::class, 'show'])->name('vendors.show');
         Route::patch('/vendors/{vendor}/suspend', [Admin\VendorController::class, 'suspend'])->name('vendors.suspend');

@@ -21,11 +21,24 @@
         </p>
     </div>
 
+    {{-- Zone filter (client feedback) --}}
+    <form method="GET" action="{{ route('admin.verifications.index') }}" class="d-flex align-items-center gap-2 mb-3" style="max-width: 320px;">
+        <input type="hidden" name="tab" value="{{ $tab }}">
+        <label for="zone" class="small text-muted text-nowrap">Zon</label>
+        <select name="zone" id="zone" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">Semua zon</option>
+            @foreach (config('speed.zones') as $z)
+                <option value="{{ $z }}" @selected($zone === $z)>{{ $z }}</option>
+            @endforeach
+        </select>
+        <noscript><button class="btn btn-sm btn-outline-navy">Tapis</button></noscript>
+    </form>
+
     {{-- Queue tabs --}}
     <ul class="nav nav-pills ss-tabs mb-3">
         @foreach ($tabs as $key => [$label, $icon])
             <li class="nav-item">
-                <a class="nav-link {{ $tab === $key ? 'active' : '' }}" href="{{ route('admin.verifications.index', ['tab' => $key]) }}">
+                <a class="nav-link {{ $tab === $key ? 'active' : '' }}" href="{{ route('admin.verifications.index', array_filter(['tab' => $key, 'zone' => $zone])) }}">
                     <i class="bi {{ $icon }}"></i> {{ $label }} <span class="badge">{{ $counts[$key] }}</span>
                 </a>
             </li>
@@ -46,7 +59,7 @@
                         <th class="ps-4">No. Fail</th>
                         <th>Pemohon</th>
                         <th>Tajuk Projek</th>
-                        <th>Jenis Permit</th>
+                        <th>Zon</th>
                         <th>{{ $isMeetingTab ? 'Mesyuarat' : 'Tempoh' }}</th>
                         <th>Status</th>
                         <th class="text-end pe-4">Tindakan</th>
@@ -66,8 +79,11 @@
                                 {{ $app->vendor->displayName() }}
                                 <div class="small text-muted">{{ $app->vendor->applicant_type->label() }}</div>
                             </td>
-                            <td>{{ $app->project_title }}</td>
-                            <td class="small text-nowrap">{{ $app->permit_type->label() }}</td>
+                            <td>
+                                {{ $app->project_title }}
+                                <div class="small text-muted">{{ $app->lotLine() }}</div>
+                            </td>
+                            <td class="small text-nowrap">{{ $app->zone ?: '—' }}</td>
                             <td class="small">
                                 @if ($app->meeting && $status === \App\Enums\ApplicationStatus::Scheduled)
                                     @php $m = $app->meeting; @endphp
@@ -79,12 +95,15 @@
                                         <div class="text-danger">Mesyuarat telah berlalu, sila rekod keputusan</div>
                                     @endif
                                 @elseif ($app->isOverdue())
-                                    <span class="text-nowrap text-danger fw-semibold"><i class="bi bi-exclamation-octagon"></i> {{ $app->daysElapsed() }} / {{ config('speed.target_days') }} hari</span>
+                                    <span class="text-nowrap text-danger fw-semibold"><i class="bi bi-exclamation-octagon ss-blink"></i> {{ $app->daysElapsed() }} / {{ config('speed.target_days') }} hari bekerja</span>
+                                @elseif ($app->isNearDeadline())
+                                    <span class="text-nowrap text-warning-emphasis fw-semibold"><i class="bi bi-alarm"></i> {{ $app->daysElapsed() }} / {{ config('speed.target_days') }} hari bekerja</span>
+                                    <div class="small text-warning-emphasis">Tarikh akhir {{ $app->targetDate()->format('d/m/Y') }}</div>
                                 @else
-                                    <span class="text-nowrap">{{ $app->daysElapsed() }} / {{ config('speed.target_days') }} hari</span>
+                                    <span class="text-nowrap">{{ $app->daysElapsed() }} / {{ config('speed.target_days') }} hari bekerja</span>
                                 @endif
                                 @if ($app->isOverdue() && $app->meeting && $status === \App\Enums\ApplicationStatus::Scheduled)
-                                    <div class="text-danger small"><i class="bi bi-exclamation-octagon"></i> Melebihi {{ config('speed.target_days') }} hari ({{ $app->daysElapsed() }} hari)</div>
+                                    <div class="text-danger small"><i class="bi bi-exclamation-octagon"></i> Melebihi {{ config('speed.target_days') }} hari bekerja ({{ $app->daysElapsed() }} hari bekerja)</div>
                                 @endif
                             </td>
                             <td>

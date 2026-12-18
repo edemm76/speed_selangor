@@ -34,16 +34,19 @@ class ApplicationController extends Controller
             // a status value, "in_progress" (not decided yet) or "overdue" (past the 14-day target)
             'status' => ['nullable', Rule::in($statuses->map->value->push('in_progress', 'overdue')->all())],
             'permit' => ['nullable', Rule::enum(PermitType::class)],
+            'zone' => ['nullable', Rule::in(config('speed.zones'))],
         ]);
 
         $applications = Application::query()
             ->submitted() // officers never see drafts
             ->with(['vendor', 'statusHistories', 'meeting'])
-            // Search reference no, project title, applicant name / company / IC / SSM
+            // Search file no., lot no., mukim, project title, applicant name / company / IC / SSM
             ->when($filters['q'] ?? null, function ($query, $q) {
                 $like = '%' . $q . '%';
                 $query->where(function ($w) use ($like) {
                     $w->where('reference_no', 'like', $like)
+                        ->orWhere('lot_no', 'like', $like)
+                        ->orWhere('mukim', 'like', $like)
                         ->orWhere('project_title', 'like', $like)
                         ->orWhereHas('vendor', fn ($v) => $v->where(fn ($x) => $x
                             ->where('pic_name', 'like', $like)
@@ -60,6 +63,7 @@ class ApplicationController extends Controller
                 };
             })
             ->when($filters['permit'] ?? null, fn ($query, $permit) => $query->where('permit_type', $permit))
+            ->when($filters['zone'] ?? null, fn ($query, $zone) => $query->where('zone', $zone))
             // Overdue list: oldest first (most urgent on top). Otherwise newest first.
             ->orderBy('submitted_at', ($filters['status'] ?? null) === 'overdue' ? 'asc' : 'desc')
             ->paginate(10)
@@ -91,6 +95,21 @@ class ApplicationController extends Controller
         $application->load(['vendor', 'documents', 'statusHistories.admin', 'verifications.admin', 'meeting.recordedBy', 'reports.admin']);
 
         return view('admin.applications.show', compact('application'));
+    }
+
+    /** Set the zone of the application (client feedback: the department works by zone) */
+    public function updateZone(Request $request, Application $application): RedirectResponse
+    {
+        abort_if($application->current_status === ApplicationStatus::Draft, 404);
+
+        $data = $request->validate([
+            'zone' => ['nullable', Rule::in(config('speed.zones'))],
+        ], [], ['zone' => 'Zon']);
+
+        $application->update(['zone' => $data['zone'] ?? null]);
+
+        return back()->with('success', 'Zon permohonan ' . $application->reference_no . ' telah dikemas kini'
+            . (($data['zone'] ?? null) ? ' kepada ' . $data['zone'] . '.' : '.'));
     }
 
     /** Update the status (with remarks). Only allowed next statuses are accepted. */

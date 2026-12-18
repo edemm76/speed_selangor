@@ -113,7 +113,7 @@
                                     <td class="pe-4">
                                         {!! $application->current_status->badge() !!}
                                         @if ($application->isOverdue())
-                                            <div class="small text-danger fw-semibold">Melebihi {{ config('speed.target_days') }} hari</div>
+                                            <div class="small text-danger fw-semibold">Melebihi {{ config('speed.target_days') }} hari bekerja</div>
                                         @endif
                                     </td>
                                 </tr>

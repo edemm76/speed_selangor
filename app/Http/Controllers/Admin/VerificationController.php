@@ -31,8 +31,11 @@ class VerificationController extends Controller
     public function index(Request $request): View
     {
         $tab = in_array($request->query('tab'), self::TABS, true) ? $request->query('tab') : 'pending';
+        // Zone filter (client feedback: each zone has its own officers)
+        $zone = in_array($request->query('zone'), config('speed.zones'), true) ? $request->query('zone') : null;
+        $inZone = fn ($q) => $q->when($zone, fn ($w) => $w->where('zone', $zone));
 
-        $query = $this->tabQuery($tab)->with(['vendor', 'statusHistories', 'meeting']);
+        $query = $inZone($this->tabQuery($tab))->with(['vendor', 'statusHistories', 'meeting']);
 
         // Scheduled meetings: nearest meeting first. Others: oldest submission first.
         $query = $tab === 'scheduled'
@@ -43,9 +46,9 @@ class VerificationController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        $counts = collect(self::TABS)->mapWithKeys(fn ($t) => [$t => $this->tabQuery($t)->count()]);
+        $counts = collect(self::TABS)->mapWithKeys(fn ($t) => [$t => $inZone($this->tabQuery($t))->count()]);
 
-        return view('admin.verifications.index', compact('applications', 'tab', 'counts'));
+        return view('admin.verifications.index', compact('applications', 'tab', 'counts', 'zone'));
     }
 
     /** "Mula Semak": a new application goes to "Dalam Semakan", then opens the verification page */

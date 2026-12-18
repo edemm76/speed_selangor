@@ -34,6 +34,28 @@ return [
         ['name' => 'Encik Kumaran a/l Rajan', 'position' => 'Penolong Pegawai Perancang Bandar', 'department' => 'Jabatan Perancang Bandar'],
     ],
 
+    // Zones of the Jabatan Perancang Bandar. The officer sets the zone of each application
+    // (search and filter by zone). Change the names here when the department confirms them.
+    'zones' => ['Zon 1', 'Zon 2', 'Zon 3'],
+
+    // Processing days are counted in WORKING DAYS (Monday to Friday, minus the public
+    // holidays below). Officers get a reminder this many working days before the target.
+    'reminder_days_before' => 2,
+
+    // Public holidays in Selangor (federal + state), used to count working days.
+    // Sources: officeholidays.com (2026) and the 2027 list from the Prime Minister's
+    // Department (via FMM, 27 Aug 2026). Add new years / extra holidays here.
+    'holidays' => [
+        // 2026
+        '2026-01-01', '2026-02-02', '2026-02-17', '2026-02-18', '2026-03-20', '2026-03-23',
+        '2026-05-01', '2026-05-27', '2026-06-01', '2026-06-17', '2026-08-25', '2026-08-31',
+        '2026-09-01', '2026-09-16', '2026-10-26', '2026-11-09', '2026-12-11', '2026-12-25',
+        // 2027
+        '2027-01-01', '2027-01-22', '2027-02-08', '2027-02-24', '2027-03-10', '2027-03-11',
+        '2027-05-17', '2027-05-20', '2027-06-07', '2027-06-08', '2027-08-16', '2027-08-31',
+        '2027-09-16', '2027-10-28',
+    ],
+
     // Site location must be inside Selangor (checked on submit)
     'location' => [
         'lat' => [2.5, 3.9],

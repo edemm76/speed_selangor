@@ -45,6 +45,10 @@
                                href="{{ route('admin.verifications.index') }}">Semakan</a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.compliance.*') ? 'active' : '' }}"
+                               href="{{ route('admin.compliance.index') }}">Pematuhan</a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('admin.vendors.*') ? 'active' : '' }}"
                                href="{{ route('admin.vendors.index') }}">Pemohon</a>
                         </li>

@@ -78,19 +78,22 @@
 
     {{-- 1.0 Applicant and site --}}
     <h2>1.0 BUTIR-BUTIR PERMOHONAN</h2>
+    @php $n = 0; @endphp
     <table class="kv">
-        <tr><td class="n">1.1</td><td class="k">Tarikh Permohonan</td><td class="c">:</td><td>{{ $application->submitted_at?->locale('ms')->translatedFormat('j F Y') }}</td></tr>
-        <tr><td class="n">1.2</td><td class="k">No. Fail</td><td class="c">:</td><td>{{ $application->reference_no }}</td></tr>
-        <tr><td class="n">1.3</td><td class="k">Jenis Permohonan</td><td class="c">:</td><td>{{ $application->permit_type->label() }}</td></tr>
-        <tr><td class="n">1.4</td><td class="k">Pemohon</td><td class="c">:</td><td>{{ $vendor->displayName() }} ({{ $vendor->applicant_type->label() }})</td></tr>
-        <tr><td class="n">1.5</td><td class="k">{{ $vendor->isCompany() ? 'No. Pendaftaran (SSM)' : 'No. Kad Pengenalan' }}</td><td class="c">:</td><td>{{ $vendor->identityNo() ?: '-' }}</td></tr>
+        <tr><td class="n">1.{{ ++$n }}</td><td class="k">Tarikh Permohonan</td><td class="c">:</td><td>{{ $application->submitted_at?->locale('ms')->translatedFormat('j F Y') }}</td></tr>
+        <tr><td class="n">1.{{ ++$n }}</td><td class="k">No. Fail</td><td class="c">:</td><td>{{ $application->reference_no }}</td></tr>
+        <tr><td class="n">1.{{ ++$n }}</td><td class="k">Jenis Permohonan</td><td class="c">:</td><td>{{ $application->permit_type->label() }}</td></tr>
+        <tr><td class="n">1.{{ ++$n }}</td><td class="k">Pemohon</td><td class="c">:</td><td>{{ $vendor->displayName() }} ({{ $vendor->applicant_type->label() }})</td></tr>
+        <tr><td class="n">1.{{ ++$n }}</td><td class="k">{{ $vendor->isCompany() ? 'No. Pendaftaran (SSM)' : 'No. Kad Pengenalan' }}</td><td class="c">:</td><td>{{ $vendor->identityNo() ?: '-' }}</td></tr>
         @if ($vendor->isCompany())
-            <tr><td class="n">1.6</td><td class="k">Pegawai Untuk Dihubungi</td><td class="c">:</td><td>{{ $vendor->pic_name ?: '-' }}</td></tr>
+            <tr><td class="n">1.{{ ++$n }}</td><td class="k">Pegawai Untuk Dihubungi</td><td class="c">:</td><td>{{ $vendor->pic_name ?: '-' }}</td></tr>
         @endif
-        <tr><td class="n">{{ $vendor->isCompany() ? '1.7' : '1.6' }}</td><td class="k">Alamat Pemohon</td><td class="c">:</td><td>{{ $vendor->address ?: '-' }}</td></tr>
-        <tr><td class="n">{{ $vendor->isCompany() ? '1.8' : '1.7' }}</td><td class="k">No. Telefon / E-mel</td><td class="c">:</td><td>{{ $vendor->no_phone ?: '-' }} / {{ $vendor->email }}</td></tr>
-        <tr><td class="n">{{ $vendor->isCompany() ? '1.9' : '1.8' }}</td><td class="k">Lokasi Tapak</td><td class="c">:</td><td>{{ $site }}</td></tr>
-        <tr><td class="n">{{ $vendor->isCompany() ? '1.10' : '1.9' }}</td><td class="k">Koordinat Tapak</td><td class="c">:</td>
+        <tr><td class="n">1.{{ ++$n }}</td><td class="k">Alamat Pemohon</td><td class="c">:</td><td>{{ $vendor->address ?: '-' }}</td></tr>
+        <tr><td class="n">1.{{ ++$n }}</td><td class="k">No. Telefon / E-mel</td><td class="c">:</td><td>{{ $vendor->no_phone ?: '-' }} / {{ $vendor->email }}</td></tr>
+        <tr><td class="n">1.{{ ++$n }}</td><td class="k">No. Lot / Mukim</td><td class="c">:</td><td>{{ $application->lotLine() }}</td></tr>
+        <tr><td class="n">1.{{ ++$n }}</td><td class="k">Zon</td><td class="c">:</td><td>{{ $application->zone ?: '-' }}</td></tr>
+        <tr><td class="n">1.{{ ++$n }}</td><td class="k">Lokasi Tapak</td><td class="c">:</td><td>{{ $site }}</td></tr>
+        <tr><td class="n">1.{{ ++$n }}</td><td class="k">Koordinat Tapak</td><td class="c">:</td>
             <td>{{ $application->latitude && $application->longitude ? $application->latitude . ', ' . $application->longitude : '-' }}</td></tr>
     </table>
 

@@ -8,6 +8,7 @@
     $tabUrl = fn ($status) => route('admin.applications.index', array_filter([
         'q' => $filters['q'] ?? null,
         'permit' => $filters['permit'] ?? null,
+        'zone' => $filters['zone'] ?? null,
         'status' => $status,
     ]));
 @endphp
@@ -32,7 +33,7 @@
         </li>
         <li class="nav-item">
             <a class="nav-link {{ $currentStatus === 'overdue' ? 'active' : '' }}" href="{{ $tabUrl('overdue') }}">
-                <i class="bi bi-exclamation-octagon text-danger"></i> Melebihi {{ config('speed.target_days') }} Hari
+                <i class="bi bi-exclamation-octagon text-danger"></i> Melebihi {{ config('speed.target_days') }} Hari Bekerja
                 <span class="badge">{{ $overdueCount }}</span>
             </a>
         </li>
@@ -52,10 +53,19 @@
                 @if ($currentStatus)
                     <input type="hidden" name="status" value="{{ $currentStatus }}">
                 @endif
-                <div class="{{ count(\App\Enums\PermitType::cases()) > 1 ? 'col-md-6' : 'col-md-9' }}">
+                <div class="{{ count(\App\Enums\PermitType::cases()) > 1 ? 'col-md-4' : 'col-md-6' }}">
                     <label for="q" class="form-label small">Carian</label>
                     <input type="search" name="q" id="q" value="{{ $filters['q'] ?? '' }}" class="form-control"
-                           placeholder="No. fail, tajuk projek, nama pemohon, syarikat, No. KP atau SSM">
+                           placeholder="No. fail, no. lot, nama pemohon, syarikat, tajuk projek, No. KP atau SSM">
+                </div>
+                <div class="{{ count(\App\Enums\PermitType::cases()) > 1 ? 'col-md-2' : 'col-md-3' }}">
+                    <label for="zone" class="form-label small">Zon</label>
+                    <select name="zone" id="zone" class="form-select">
+                        <option value="">Semua zon</option>
+                        @foreach (config('speed.zones') as $zone)
+                            <option value="{{ $zone }}" @selected(($filters['zone'] ?? '') === $zone)>{{ $zone }}</option>
+                        @endforeach
+                    </select>
                 </div>
                 {{-- Permit filter only when there is more than one permit type (now KM only) --}}
                 @if (count(\App\Enums\PermitType::cases()) > 1)
@@ -73,7 +83,7 @@
                 @endif
                 <div class="col-md-3 d-flex gap-2">
                     <button type="submit" class="btn btn-navy flex-grow-1"><i class="bi bi-search"></i> Cari</button>
-                    @if (! empty($filters['q']) || ! empty($filters['permit']))
+                    @if (! empty($filters['q']) || ! empty($filters['permit']) || ! empty($filters['zone']))
                         <a href="{{ route('admin.applications.index', array_filter(['status' => $currentStatus])) }}"
                            class="btn btn-outline-navy" title="Kosongkan carian"><i class="bi bi-x-lg"></i></a>
                     @endif
@@ -91,7 +101,7 @@
                         <th class="ps-4">No. Fail</th>
                         <th>Pemohon</th>
                         <th>Tajuk Projek</th>
-                        <th>Jenis Permit</th>
+                        <th>Zon</th>
                         <th>Dihantar</th>
                         <th>Tempoh</th>
                         <th>Status</th>
@@ -110,16 +120,22 @@
                                 {{ $app->vendor->displayName() }}
                                 <div class="small text-muted">{{ $app->vendor->applicant_type->label() }}</div>
                             </td>
-                            <td>{{ $app->project_title }}</td>
-                            <td class="small text-nowrap">{{ $app->permit_type->label() }}</td>
+                            <td>
+                                {{ $app->project_title }}
+                                <div class="small text-muted">{{ $app->lotLine() }}</div>
+                            </td>
+                            <td class="small text-nowrap">{{ $app->zone ?: '—' }}</td>
                             <td class="small text-nowrap">{{ $app->submitted_at->format('d/m/Y') }}</td>
                             <td class="small text-nowrap">
                                 @if ($app->current_status->isFinal())
-                                    <span class="text-muted">Selesai &middot; {{ $app->daysElapsed() }} hari</span>
+                                    <span class="text-muted">Selesai &middot; {{ $app->daysElapsed() }} hari bekerja</span>
                                 @elseif ($app->isOverdue())
-                                    <span class="text-danger fw-semibold"><i class="bi bi-exclamation-octagon"></i> {{ $app->daysElapsed() }} / {{ config('speed.target_days') }} hari</span>
+                                    <span class="text-danger fw-semibold"><i class="bi bi-exclamation-octagon ss-blink"></i> {{ $app->daysElapsed() }} / {{ config('speed.target_days') }} hari bekerja</span>
+                                @elseif ($app->isNearDeadline())
+                                    <span class="text-warning-emphasis fw-semibold"><i class="bi bi-alarm"></i> {{ $app->daysElapsed() }} / {{ config('speed.target_days') }} hari bekerja</span>
+                                    <div class="text-warning-emphasis">Tarikh akhir {{ $app->targetDate()->format('d/m/Y') }}</div>
                                 @else
-                                    {{ $app->daysElapsed() }} / {{ config('speed.target_days') }} hari
+                                    {{ $app->daysElapsed() }} / {{ config('speed.target_days') }} hari bekerja
                                 @endif
                                 @if ($app->meeting && ! $app->meeting->isDecided())
                                     <div class="text-primary"><i class="bi bi-calendar-check"></i> Mesyuarat {{ $app->meeting->meeting_at->format('d/m/Y') }}</div>

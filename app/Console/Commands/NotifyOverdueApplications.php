@@ -42,7 +42,7 @@ class NotifyOverdueApplications extends Command
         foreach ($applications as $application) {
             Notifier::toAdmins($application, self::TITLE,
                 "Permohonan {$application->reference_no} (\"{$application->project_title}\") oleh {$application->vendor->displayName()} "
-                . "telah melebihi sasaran {$target} hari ({$application->daysElapsed()} hari sejak dihantar) dan masih berstatus "
+                . "telah melebihi sasaran {$target} hari bekerja ({$application->daysElapsed()} hari bekerja sejak dihantar) dan masih berstatus "
                 . "\"{$application->current_status->label()}\". Sila ambil tindakan segera.");
         }
 

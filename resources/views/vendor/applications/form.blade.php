@@ -79,6 +79,21 @@
                     @error('project_description') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
 
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <label for="lot_no" class="form-label">No. Lot / PT <span class="text-danger">*</span></label>
+                        <input type="text" name="lot_no" id="lot_no" maxlength="100" value="{{ old('lot_no', $application->lot_no) }}"
+                               class="form-control @error('lot_no') is-invalid @enderror" placeholder="cth. Lot 3388">
+                        @error('lot_no') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="mukim" class="form-label">Mukim <span class="text-danger">*</span></label>
+                        <input type="text" name="mukim" id="mukim" maxlength="100" value="{{ old('mukim', $application->mukim) }}"
+                               class="form-control @error('mukim') is-invalid @enderror" placeholder="cth. Jeram">
+                        @error('mukim') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+                </div>
+
                 <div class="mb-3">
                     <label for="site_address" class="form-label">Alamat Tapak <span class="text-danger">*</span></label>
                     <textarea name="site_address" id="site_address" rows="2" maxlength="500"

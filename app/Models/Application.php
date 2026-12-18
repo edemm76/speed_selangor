@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ApplicationStatus;
 use App\Enums\PermitType;
+use App\Support\WorkingDays;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -22,10 +23,14 @@ class Application extends Model
         'project_title',
         'project_description',
         'site_address',
+        'lot_no',
+        'mukim',
+        'zone',
         'latitude',
         'longitude',
         'current_status',
         'submitted_at',
+        'deadline_reminder_sent_at',
     ];
 
     protected function casts(): array
@@ -34,6 +39,7 @@ class Application extends Model
             'permit_type' => PermitType::class,
             'current_status' => ApplicationStatus::class,
             'submitted_at' => 'datetime',
+            'deadline_reminder_sent_at' => 'datetime',
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
         ];
@@ -103,7 +109,7 @@ class Application extends Model
     public function scopeOverdue(Builder $query): Builder
     {
         return $query->inProgress()
-            ->where('submitted_at', '<', now()->subDays(config('speed.target_days')));
+            ->where('submitted_at', '<', WorkingDays::overdueCutoff(config('speed.target_days')));
     }
 
     /**
@@ -172,14 +178,38 @@ class Application extends Model
             ->last()?->created_at;
     }
 
-    /** Whole days since submission (0 for drafts). Stops counting once a decision is made. */
+    /** Working days since submission (0 for drafts). Stops counting once a decision is made. */
     public function daysElapsed(): int
     {
         if (! $this->submitted_at) {
             return 0;
         }
 
-        return (int) $this->submitted_at->diffInDays($this->decidedAt() ?? now());
+        return WorkingDays::between($this->submitted_at, $this->decidedAt() ?? now());
+    }
+
+    /** "Lot 3388, Mukim Jeram" (or "—" when not filled in) */
+    public function lotLine(): string
+    {
+        $parts = array_filter([$this->lot_no, $this->mukim ? 'Mukim ' . $this->mukim : null]);
+
+        return $parts ? implode(', ', $parts) : '—';
+    }
+
+    /** Target date: the last working day to decide within the Speed Selangor target */
+    public function targetDate(): ?\Illuminate\Support\Carbon
+    {
+        return $this->submitted_at ? WorkingDays::add($this->submitted_at, config('speed.target_days')) : null;
+    }
+
+    /** Still in progress and only a few working days left (reminder window, default 2) */
+    public function isNearDeadline(): bool
+    {
+        return $this->submitted_at !== null
+            && ! $this->current_status->isFinal()
+            && $this->current_status !== ApplicationStatus::Draft
+            && $this->daysRemaining() >= 0
+            && $this->daysRemaining() <= config('speed.reminder_days_before');
     }
 
     /** Days left before the target (negative = overdue) */

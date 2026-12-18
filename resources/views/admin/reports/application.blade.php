@@ -84,13 +84,13 @@
             <tr>
                 <td style="width: 33%;"><span class="muted">Tarikh dihantar:</span> {{ $application->submitted_at?->format('d/m/Y') }}</td>
                 <td style="width: 33%;"><span class="muted">Tempoh proses:</span>
-                    <span class="{{ $days <= config('speed.target_days') ? 'ok' : 'late' }}">{{ $days }} hari</span> / sasaran {{ config('speed.target_days') }} hari
+                    <span class="{{ $days <= config('speed.target_days') ? 'ok' : 'late' }}">{{ $days }} hari bekerja</span> / sasaran {{ config('speed.target_days') }} hari bekerja
                 </td>
                 <td style="text-align: right;">
                     @if ($status->isFinal())
                         <span class="{{ $days <= config('speed.target_days') ? 'ok' : 'late' }}">Selesai {{ $days <= config('speed.target_days') ? 'dalam' : 'melebihi' }} sasaran ({{ $application->decidedAt()?->format('d/m/Y') }})</span>
                     @elseif ($application->isOverdue())
-                        <span class="late">Melebihi sasaran {{ abs($application->daysRemaining()) }} hari</span>
+                        <span class="late">Melebihi sasaran {{ abs($application->daysRemaining()) }} hari bekerja</span>
                     @elseif ($meeting)
                         <span class="muted">Mesyuarat: {{ $meeting->meeting_at->format('d/m/Y, g:i a') }}</span>
                     @else
@@ -121,6 +121,8 @@
             <tr><td class="label">Jenis Permit</td><td>{{ $application->permit_type->label() }}</td></tr>
             <tr><td class="label">Tajuk Projek</td><td>{{ $application->project_title }}</td></tr>
             <tr><td class="label">Keterangan Projek</td><td>{!! nl2br(e($application->project_description ?: '-')) !!}</td></tr>
+            <tr><td class="label">No. Lot / Mukim</td><td>{{ $application->lotLine() }}</td></tr>
+            <tr><td class="label">Zon</td><td>{{ $application->zone ?: '-' }}</td></tr>
             <tr><td class="label">Alamat Tapak</td><td>{!! nl2br(e($application->site_address)) !!}</td></tr>
             <tr><td class="label">Koordinat</td><td>{{ $application->latitude && $application->longitude ? $application->latitude . ', ' . $application->longitude : '-' }}</td></tr>
             <tr><td class="label">Tarikh / Masa Dihantar</td><td>{{ $application->submitted_at?->format('d/m/Y, h:i A') }}</td></tr>

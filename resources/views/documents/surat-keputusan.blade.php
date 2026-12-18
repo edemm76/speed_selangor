@@ -73,7 +73,7 @@
 
     <div class="subject">No. Fail: {{ $application->reference_no }}</div>
     <div class="subject subject-line" style="margin-top: 2px;">
-        Permohonan {{ $application->permit_type->label() }} bagi {{ $application->project_title }} di {{ $site }}<br>
+        Permohonan {{ $application->permit_type->label() }} bagi {{ $application->project_title }}@if ($application->lot_no) di atas {{ $application->lotLine() }},@endif di {{ $site }}<br>
         Untuk: {{ $vendor->displayName() }}
     </div>
 

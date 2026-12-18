@@ -42,7 +42,7 @@
                 <span class="badge bg-warning-subtle text-warning-emphasis"><i class="bi bi-arrow-repeat"></i> Dihantar semula</span>
             @endif
             @if ($application->isOverdue())
-                <span class="badge bg-danger"><i class="bi bi-exclamation-octagon"></i> Melebihi {{ config('speed.target_days') }} hari</span>
+                <span class="badge bg-danger"><i class="bi bi-exclamation-octagon"></i> Melebihi {{ config('speed.target_days') }} hari bekerja</span>
             @endif
         </div>
     </div>
@@ -81,6 +81,9 @@
 
                             <dt class="col-sm-4 text-muted fw-normal">Keterangan Projek</dt>
                             <dd class="col-sm-8" style="white-space: pre-line">{{ $application->project_description ?: '—' }}</dd>
+
+                            <dt class="col-sm-4 text-muted fw-normal">No. Lot / Mukim</dt>
+                            <dd class="col-sm-8">{{ $application->lotLine() }}</dd>
 
                             <dt class="col-sm-4 text-muted fw-normal">Alamat Tapak</dt>
                             <dd class="col-sm-8" style="white-space: pre-line">{{ $application->site_address }}</dd>

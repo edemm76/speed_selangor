@@ -38,6 +38,9 @@
             <p class="text-muted mb-0">{{ $application->project_title }}</p>
         </div>
         <div class="d-flex flex-wrap align-items-center gap-2">
+            @if ($application->zone)
+                <span class="badge rounded-pill text-bg-light border"><i class="bi bi-geo"></i> {{ $application->zone }}</span>
+            @endif
             <span class="fs-5">{!! $status->badge() !!}</span>
             @if ($status === \App\Enums\ApplicationStatus::Submitted)
                 <form method="POST" action="{{ route('admin.verifications.start', $application) }}">
@@ -64,9 +67,9 @@
         <div class="alert alert-danger d-flex gap-2 align-items-start">
             <i class="bi bi-exclamation-octagon-fill fs-5"></i>
             <div>
-                <strong>Melebihi sasaran {{ config('speed.target_days') }} hari.</strong>
-                Permohonan ini telah {{ $application->daysElapsed() }} hari sejak dihantar
-                (lewat {{ abs($application->daysRemaining()) }} hari) dan masih berstatus "{{ $status->label() }}". Sila ambil tindakan segera.
+                <strong>Melebihi sasaran {{ config('speed.target_days') }} hari bekerja.</strong>
+                Permohonan ini telah {{ $application->daysElapsed() }} hari bekerja sejak dihantar
+                (lewat {{ abs($application->daysRemaining()) }} hari bekerja) dan masih berstatus "{{ $status->label() }}". Sila ambil tindakan segera.
             </div>
         </div>
     @endif
@@ -150,6 +153,9 @@
 
                         <dt class="col-sm-4 text-muted fw-normal">Keterangan Projek</dt>
                         <dd class="col-sm-8" style="white-space: pre-line">{{ $application->project_description ?: '—' }}</dd>
+
+                        <dt class="col-sm-4 text-muted fw-normal">No. Lot / Mukim</dt>
+                        <dd class="col-sm-8">{{ $application->lotLine() }}</dd>
 
                         <dt class="col-sm-4 text-muted fw-normal">Alamat Tapak</dt>
                         <dd class="col-sm-8" style="white-space: pre-line">{{ $application->site_address }}</dd>
@@ -255,6 +261,25 @@
                             gunakan <a href="{{ route('admin.verifications.show', $application) }}">halaman semakan</a> (senarai semak wajib).
                         </p>
                     @endif
+                </div>
+            </div>
+
+            {{-- Zone of the application (client feedback: files are handled by zone) --}}
+            <div class="card mb-3" id="zon">
+                <div class="card-header">Zon</div>
+                <div class="card-body">
+                    <form method="POST" action="{{ route('admin.applications.zone', $application) }}" class="d-flex gap-2">
+                        @csrf
+                        @method('PATCH')
+                        <select name="zone" class="form-select form-select-sm" aria-label="Zon permohonan">
+                            <option value="">— Belum ditetapkan —</option>
+                            @foreach (config('speed.zones') as $zone)
+                                <option value="{{ $zone }}" @selected($application->zone === $zone)>{{ $zone }}</option>
+                            @endforeach
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-outline-navy text-nowrap">Simpan</button>
+                    </form>
+                    <div class="form-text">{{ $application->lotLine() }}</div>
                 </div>
             </div>
 

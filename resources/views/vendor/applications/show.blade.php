@@ -114,6 +114,9 @@
                         <dt class="col-sm-4 text-muted fw-normal">Keterangan Projek</dt>
                         <dd class="col-sm-8" style="white-space: pre-line">{{ $application->project_description ?: '—' }}</dd>
 
+                        <dt class="col-sm-4 text-muted fw-normal">No. Lot / Mukim</dt>
+                        <dd class="col-sm-8">{{ $application->lotLine() }}</dd>
+
                         <dt class="col-sm-4 text-muted fw-normal">Alamat Tapak</dt>
                         <dd class="col-sm-8" style="white-space: pre-line">{{ $application->site_address }}</dd>
 

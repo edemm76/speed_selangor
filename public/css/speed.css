@@ -636,3 +636,7 @@ a.stat-card:hover {
 .ss-footer strong {
     color: #fff;
 }
+/* Missed deadline: blinking red badge (client feedback). Stays still for users who turn off animations. */
+@keyframes ss-blink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.ss-blink { animation: ss-blink 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ss-blink { animation: none; } }

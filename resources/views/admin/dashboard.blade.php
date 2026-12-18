@@ -54,7 +54,7 @@
         <div class="col">
             <a href="{{ route('admin.applications.index', ['status' => 'overdue']) }}" class="card stat-card h-100 {{ $stats['overdue'] ? 'border-danger' : '' }}">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between text-muted small">Melebihi {{ config('speed.target_days') }} Hari <i class="bi bi-exclamation-octagon text-danger"></i></div>
+                    <div class="d-flex justify-content-between text-muted small">Melebihi {{ config('speed.target_days') }} Hari Bekerja <i class="bi bi-exclamation-octagon text-danger"></i></div>
                     <div class="stat-value {{ $stats['overdue'] ? 'text-danger' : '' }}">{{ $stats['overdue'] }}</div>
                     <div class="small {{ $stats['overdue'] ? 'text-danger' : 'text-muted' }}">{{ $stats['overdue'] ? 'Perlu tindakan segera' : 'Semua dalam sasaran' }}</div>
                 </div>
@@ -84,7 +84,7 @@
             <div class="card stat-card h-100">
                 <div class="card-body">
                     <div class="d-flex justify-content-between text-muted small">Purata Tempoh Proses <i class="bi bi-speedometer2 text-primary"></i></div>
-                    <div class="stat-value">{{ $stats['avg_days'] ?? '–' }} <span class="fs-6 fw-semibold text-muted">hari</span></div>
+                    <div class="stat-value">{{ $stats['avg_days'] ?? '–' }} <span class="fs-6 fw-semibold text-muted">hari bekerja</span></div>
                     <div class="small text-muted">Dihantar hingga keputusan</div>
                 </div>
             </div>
@@ -92,7 +92,7 @@
         <div class="col">
             <div class="card stat-card h-100">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between text-muted small">Selesai Dalam {{ config('speed.target_days') }} Hari <i class="bi bi-check2-circle text-success"></i></div>
+                    <div class="d-flex justify-content-between text-muted small">Selesai Dalam {{ config('speed.target_days') }} Hari Bekerja <i class="bi bi-check2-circle text-success"></i></div>
                     <div class="stat-value {{ ($stats['within_target'] ?? 100) < 80 ? 'text-danger' : 'text-success' }}">{{ $stats['within_target'] ?? '–' }}<span class="fs-6 fw-semibold">%</span></div>
                     <div class="small text-muted">Daripada permohonan yang selesai</div>
                 </div>
@@ -131,9 +131,17 @@
                     @if ($stats['overdue'])
                         <a href="{{ route('admin.applications.index', ['status' => 'overdue']) }}"
                            class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3 bg-danger-subtle">
-                            <span class="ss-queue-icon bg-danger text-white"><i class="bi bi-exclamation-octagon"></i></span>
-                            <span class="flex-grow-1">Melebihi {{ config('speed.target_days') }} hari, perlu tindakan segera</span>
+                            <span class="ss-queue-icon bg-danger text-white"><i class="bi bi-exclamation-octagon ss-blink"></i></span>
+                            <span class="flex-grow-1">Melebihi {{ config('speed.target_days') }} hari bekerja, perlu tindakan segera</span>
                             <span class="fs-5 fw-bold text-danger">{{ $stats['overdue'] }}</span>
+                        </a>
+                    @endif
+                    @if ($nearDeadline)
+                        <a href="{{ route('admin.compliance.index', ['result' => 'near']) }}"
+                           class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3 bg-warning-subtle">
+                            <span class="ss-queue-icon bg-warning text-dark"><i class="bi bi-alarm"></i></span>
+                            <span class="flex-grow-1">Hampir tarikh akhir ({{ config('speed.reminder_days_before') }} hari bekerja atau kurang)</span>
+                            <span class="fs-5 fw-bold text-warning-emphasis">{{ $nearDeadline }}</span>
                         </a>
                     @endif
                     @if ($pastNoDecision)
@@ -194,13 +202,13 @@
     {{-- Applications past the 14-day target --}}
     <div class="card mb-3 {{ $overdue->isNotEmpty() ? 'border-danger' : '' }}">
         <div class="card-header d-flex justify-content-between align-items-center">
-            <span><i class="bi bi-exclamation-octagon text-danger"></i> Melebihi {{ config('speed.target_days') }} Hari</span>
+            <span><i class="bi bi-exclamation-octagon text-danger"></i> Melebihi {{ config('speed.target_days') }} Hari Bekerja</span>
             <a href="{{ route('admin.applications.index', ['status' => 'overdue']) }}" class="small fw-normal">Lihat semua <i class="bi bi-chevron-right"></i></a>
         </div>
         @if ($overdue->isEmpty())
             <div class="card-body text-center text-muted py-4">
                 <i class="bi bi-emoji-smile fs-3 d-block"></i>
-                Tiada permohonan melebihi {{ config('speed.target_days') }} hari. Syabas!
+                Tiada permohonan melebihi {{ config('speed.target_days') }} hari bekerja. Syabas!
             </div>
         @else
             <div class="table-responsive">
@@ -229,8 +237,8 @@
                                     @endif
                                 </td>
                                 <td class="text-danger fw-semibold text-nowrap small">
-                                    {{ $app->daysElapsed() }} hari
-                                    <div class="fw-normal">lewat {{ abs($app->daysRemaining()) }} hari</div>
+                                    {{ $app->daysElapsed() }} hari bekerja
+                                    <div class="fw-normal">lewat {{ abs($app->daysRemaining()) }} hari bekerja</div>
                                 </td>
                                 <td class="text-end pe-3">
                                     <a href="{{ route('admin.applications.show', $app) }}" class="btn btn-sm btn-outline-navy">Buka</a>
