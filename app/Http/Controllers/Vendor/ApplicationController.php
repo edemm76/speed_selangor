@@ -223,6 +223,14 @@ class ApplicationController extends Controller
             ->with('success', 'Permohonan ' . $application->reference_no . ' telah dihantar semula kepada pegawai untuk disemak.');
     }
 
+    /** Download the decision letter (Surat Keputusan) of my application once it is decided */
+    public function decisionLetter(Application $application): Response
+    {
+        $this->authorizeOwner($application);
+
+        return \App\Support\OfficialDocument::decisionLetter($application);
+    }
+
     /** Open one of my uploaded documents (files are private, not on a public link) */
     public function document(Application $application, ApplicationDocument $document): Response
     {

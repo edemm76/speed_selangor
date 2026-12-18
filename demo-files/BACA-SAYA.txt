@@ -1,8 +1,15 @@
 Fail untuk demo Speed Selangor (Kebenaran Merancang)
 
-01, 02, 03, 04 -> muat naik semasa pemohon membuat permohonan Kebenaran Merancang (KM)
-                  01 Borang Permohonan, 02 Salinan Geran Tanah,
-                  03 Pelan Lokasi / Tapak, 04 Laporan Cadangan Pemajuan
-05             -> salinan geran BAHARU, dimuat naik semasa Hantar Semula
+Kisah demo: Chong Mei Yee (meiyee@speedselangor.test) memohon Kebenaran Merancang untuk
+"Cadangan Membina Sebuah Rumah Kediaman 2 Tingkat" di Lot 3388, Mukim Jeram, 45800 Kuala Selangor.
 
-Semua dokumen adalah rekaan untuk ujian sahaja.
+01, 02, 03, 04 -> muat naik semasa pemohon membuat permohonan Kebenaran Merancang (KM)
+                  01 Borang Permohonan, 02 Salinan Geran Tanah (sengaja kurang jelas),
+                  03 Pelan Lokasi / Tapak, 04 Laporan Cadangan Pemajuan
+05             -> salinan geran BAHARU (jelas), dimuat naik semasa Hantar Semula
+                  selepas pegawai meminta "Salinan geran tanah kurang jelas, sila imbas semula."
+
+Pelan tapak menunjukkan anjakan belakang 2.0 m, jadi keputusan "Lulus dengan Pindaan"
+(anjak bangunan sekurang-kurangnya 3 meter dari sempadan lot belakang) sesuai untuk demo.
+
+Semua dokumen adalah rekaan untuk ujian sahaja dan bertanda SAMPEL.

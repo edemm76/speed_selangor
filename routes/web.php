@@ -71,6 +71,7 @@ Route::prefix('vendor')
             ->name('applications.document');
 
         // SSMS-UC-400 A1 (applicant side): correct and resubmit after "Tindakan Diperlukan"
+        Route::get('/applications/{application}/surat-keputusan', [Vendor\ApplicationController::class, 'decisionLetter'])->name('applications.letter');
         Route::get('/applications/{application}/resubmit', [Vendor\ApplicationController::class, 'resubmitForm'])->name('applications.resubmit');
         Route::put('/applications/{application}/resubmit', [Vendor\ApplicationController::class, 'resubmit'])->name('applications.resubmit.store');
 
@@ -107,6 +108,8 @@ Route::prefix('admin')
         // SSMS-UC-600: application report in PDF (every report is saved)
         Route::post('/applications/{application}/reports', [Admin\ReportController::class, 'store'])->name('reports.store');
         Route::get('/reports/{report}', [Admin\ReportController::class, 'show'])->name('reports.show');
+        Route::get('/applications/{application}/kertas-permohonan', [Admin\DocumentController::class, 'kertas'])->name('applications.kertas');
+        Route::get('/applications/{application}/surat-keputusan', [Admin\DocumentController::class, 'letter'])->name('applications.letter');
 
         // Committee meeting after verification (reschedule, result)
         Route::get('/applications/{application}/meeting', [Admin\MeetingController::class, 'create'])->name('meetings.create');

@@ -197,6 +197,38 @@ class Application extends Model
             && $this->daysElapsed() > config('speed.target_days');
     }
 
+    /**
+     * File movement record ("Rekod Perjalanan Fail"), like the checklist on the cover of the
+     * paper file: one row per step with the date (null = not reached yet) and a short detail.
+     * Used in the application report and the Kertas Permohonan KM.
+     */
+    public function fileTrail(): array
+    {
+        $h = $this->statusHistories;
+        $dates = fn ($rows) => $rows->map(fn ($r) => $r->created_at->format('d/m/Y'))->implode(', ');
+
+        $submitted = $h->firstWhere('status', ApplicationStatus::Submitted);
+        $review = $h->first(fn ($r) => $r->status === ApplicationStatus::UnderReview && $r->updated_by_admin_id !== null);
+        $requests = $h->where('status', ApplicationStatus::ActionRequired);
+        $resubmits = $h->filter(fn ($r) => $r->status === ApplicationStatus::UnderReview && $r->updated_by_admin_id === null);
+        $scheduled = $h->firstWhere('status', ApplicationStatus::Scheduled);
+        $meeting = $this->meeting;
+        $decided = $meeting?->isDecided() ? ($meeting->decided_at ?? $this->decidedAt()) : $this->decidedAt();
+
+        return [
+            ['Tarikh Terima Permohonan', ($submitted?->created_at ?? $this->submitted_at)?->format('d/m/Y'), $this->reference_no],
+            ['Semakan Dokumen Dimulakan', $review?->created_at?->format('d/m/Y'), $review?->admin?->name],
+            ['Arahan Bertulis (Maklumat Tambahan Diminta)', $requests->isEmpty() ? null : $dates($requests),
+                $requests->isEmpty() ? 'Tiada' : $requests->count() . ' kali'],
+            ['Dokumen Dihantar Semula oleh Pemohon', $resubmits->isEmpty() ? null : $dates($resubmits),
+                $resubmits->isEmpty() ? 'Tiada' : $resubmits->count() . ' kali'],
+            ['Dokumen Disahkan & Pegawai Bertanggungjawab Dilantik', $scheduled?->created_at?->format('d/m/Y'), $meeting?->officer_name],
+            ['Mesyuarat', $meeting?->meeting_at?->format('d/m/Y'), $meeting?->meeting_title],
+            ['Tarikh Keputusan (Lulus / Tidak)', $decided?->format('d/m/Y'),
+                $meeting?->result?->label() ?? ($this->current_status->isFinal() ? $this->current_status->label() : null)],
+        ];
+    }
+
     /** When the officer last asked for more information (null if never) */
     public function actionRequestedAt(): ?\Illuminate\Support\Carbon
     {

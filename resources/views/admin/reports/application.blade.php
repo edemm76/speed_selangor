@@ -187,8 +187,17 @@
             <p class="muted">Mesyuarat belum dijadualkan.</p>
         @endif
 
-        {{-- F. Status history --}}
-        <h2>F. SEJARAH STATUS</h2>
+        {{-- F. File movement (like the checklist on the paper file cover) --}}
+        <h2>F. REKOD PERJALANAN FAIL</h2>
+        <table class="grid">
+            <tr><th style="width: 5%;">#</th><th style="width: 42%;">Perkara</th><th style="width: 18%;">Tarikh</th><th>Catatan</th></tr>
+            @foreach ($application->fileTrail() as [$step, $date, $detail])
+                <tr><td>{{ $loop->iteration }}</td><td>{{ $step }}</td><td>{{ $date ?? '-' }}</td><td>{{ $detail ?? '-' }}</td></tr>
+            @endforeach
+        </table>
+
+        {{-- G. Status history --}}
+        <h2>G. SEJARAH STATUS</h2>
         <table class="grid">
             <tr><th style="width: 18%;">Tarikh / Masa</th><th style="width: 17%;">Status</th><th style="width: 20%;">Oleh</th><th>Catatan</th></tr>
             @foreach ($application->statusHistories as $h)

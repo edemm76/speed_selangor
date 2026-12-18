@@ -270,6 +270,19 @@
                     </form>
                     <div class="form-text">Laporan dibuka dalam tab baharu dan boleh dimuat turun atau dicetak.</div>
 
+                    {{-- Documents filled in by the system from the application and meeting data --}}
+                    @if ($application->meeting)
+                        <div class="small fw-semibold mt-3 mb-1">Dokumen mesyuarat</div>
+                        <a href="{{ route('admin.applications.kertas', $application) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary w-100 mb-2">
+                            <i class="bi bi-file-earmark-text"></i> Kertas Permohonan KM (PDF)
+                        </a>
+                        @if ($application->meeting->isDecided() && $application->current_status->isFinal())
+                            <a href="{{ route('admin.applications.letter', $application) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary w-100">
+                                <i class="bi bi-envelope-paper"></i> Surat Keputusan (PDF)
+                            </a>
+                        @endif
+                    @endif
+
                     @if ($application->reports->isNotEmpty())
                         <div class="small fw-semibold mt-3 mb-1">Laporan yang pernah dijana</div>
                         <ul class="list-unstyled small mb-0">

@@ -64,6 +64,22 @@
             @endif
         </dl>
     </div>
+    {{-- Documents filled in by the system: Kertas Permohonan KM (officer) and Surat Keputusan (both) --}}
+    @if ($forOfficer || $decided)
+        <div class="card-footer bg-white d-flex flex-wrap gap-2">
+            @if ($forOfficer)
+                <a href="{{ route('admin.applications.kertas', $meeting->application_id) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-file-earmark-text"></i> Kertas Permohonan KM
+                </a>
+            @endif
+            @if ($decided)
+                <a href="{{ route($forOfficer ? 'admin.applications.letter' : 'vendor.applications.letter', $meeting->application_id) }}" target="_blank" rel="noopener"
+                   class="btn btn-sm {{ $forOfficer ? 'btn-outline-secondary' : 'btn-primary' }}">
+                    <i class="bi bi-envelope-paper"></i> {{ $forOfficer ? 'Surat Keputusan' : 'Muat Turun Surat Keputusan (PDF)' }}
+                </a>
+            @endif
+        </div>
+    @endif
     @if ($forOfficer && ! $decided)
         <div class="card-footer bg-white d-flex flex-wrap justify-content-end gap-2">
             <a href="{{ route('admin.meetings.reschedule', $meeting->application_id) }}" class="btn btn-sm btn-outline-navy">
