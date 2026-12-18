@@ -58,8 +58,12 @@
                     </div>
                     <div class="col-sm-6">
                         <label for="mukim" class="form-label">Mukim <span class="text-danger">*</span></label>
-                        <input type="text" name="mukim" id="mukim" maxlength="100" value="{{ old('mukim', $application->mukim) }}"
-                               class="form-control @error('mukim') is-invalid @enderror" placeholder="cth. Jeram">
+                        <select name="mukim" id="mukim" class="form-select @error('mukim') is-invalid @enderror">
+                            <option value="">— Pilih mukim —</option>
+                            @foreach (config('speed.mukims') as $mukim)
+                                <option value="{{ $mukim }}" @selected(old('mukim', $application->mukim) === $mukim)>Mukim {{ $mukim }}</option>
+                            @endforeach
+                        </select>
                         @error('mukim') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
                 </div>
@@ -87,7 +91,7 @@
                 @error('documents')
                     <div class="alert alert-warning py-2 small"><i class="bi bi-exclamation-triangle"></i> {{ $message }}</div>
                 @enderror
-                @foreach ($application->permit_type->requiredDocuments() as $type => $label)
+                @foreach ($application->requiredDocuments() as $type => $label)
                     @php
                         $doc = $application->documentFor($type);
                         $asked = $note !== '' && stripos($note, $label) !== false; // officer named this document

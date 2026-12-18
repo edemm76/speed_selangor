@@ -108,7 +108,7 @@
     <h2>3.0 DOKUMEN YANG DIKEMUKAKAN</h2>
     <table class="grid">
         <tr><th style="width: 6%;">Bil.</th><th style="width: 38%;">Dokumen</th><th>Nama Fail</th><th style="width: 10%;" class="center">Ada</th><th style="width: 15%;">Tarikh</th></tr>
-        @foreach ($application->permit_type->requiredDocuments() as $type => $label)
+        @foreach ($application->requiredDocuments() as $type => $label)
             @php $doc = $application->documentFor($type); @endphp
             <tr>
                 <td>{{ $loop->iteration }}.</td>

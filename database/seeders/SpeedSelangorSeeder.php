@@ -319,7 +319,7 @@ class SpeedSelangorSeeder extends Seeder
         }
 
         // Every required document, uploaded on the day of submission
-        foreach ($permit->requiredDocuments() as $type => $label) {
+        foreach ($permit->requiredDocuments($vendor->isCompany()) as $type => $label) {
             $this->storeDocument($application, $vendor, $type, $label, $submittedAt);
         }
 

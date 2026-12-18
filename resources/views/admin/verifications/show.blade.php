@@ -3,7 +3,7 @@
 @php
     $status = $application->current_status;
     $vendor = $application->vendor;
-    $required = $application->permit_type->requiredDocuments();
+    $required = $application->requiredDocuments();
     $resubmitted = $application->isResubmitted();
     $lastRequest = $application->verifications->firstWhere('decision', \App\Enums\ApplicationStatus::ActionRequired);
     $latestHistory = $application->statusHistories->last();

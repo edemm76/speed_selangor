@@ -20,19 +20,32 @@ enum PermitType: string
     }
 
     /**
-     * Documents the vendor must upload before submitting.
+     * Documents the vendor must upload before submitting (based on the department's
+     * Kertas Permohonan KM: land title, official land search, layout plan, planning report
+     * and, for companies, the SSM company information).
      * Key = document_type saved in application_documents, value = Malay label.
+     * $isCompany: false = leave out the company-only documents, null = list everything.
      */
-    public function requiredDocuments(): array
+    public function requiredDocuments(?bool $isCompany = null): array
     {
-        return match ($this) {
+        $docs = match ($this) {
             self::KebenaranMerancang => [
-                'borang_permohonan' => 'Borang Permohonan',
-                'geran_tanah' => 'Salinan Geran Tanah',
-                'pelan_lokasi' => 'Pelan Lokasi / Tapak',
+                'borang_permohonan' => 'Borang Permohonan Kebenaran Merancang',
+                'geran_tanah' => 'Salinan Geran / Hakmilik Tanah',
+                'carian_rasmi' => 'Sijil Carian Rasmi Tanah',
+                'pelan_lokasi' => 'Pelan Lokasi dan Pelan Susun Atur',
                 'laporan_cadangan' => 'Laporan Cadangan Pemajuan',
+                'dokumen_syarikat' => 'Maklumat Syarikat SSM (Seksyen 58 & 78)',
             ],
         };
+
+        return $isCompany === false ? array_diff_key($docs, array_flip(self::companyOnlyDocuments())) : $docs;
+    }
+
+    /** Documents only companies must upload (directors and shareholders from SSM) */
+    public static function companyOnlyDocuments(): array
+    {
+        return ['dokumen_syarikat'];
     }
 
     /** ['kebenaran_merancang' => 'Kebenaran Merancang (KM)', ...] for dropdowns */

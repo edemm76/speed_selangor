@@ -87,7 +87,7 @@ class VerificationController extends Controller
         }
 
         $application->load('documents');
-        $required = $application->permit_type->requiredDocuments();
+        $required = $application->requiredDocuments();
 
         $data = $request->validate([
             'decision' => ['required', Rule::in([ApplicationStatus::ActionRequired->value, ApplicationStatus::Scheduled->value])],

@@ -177,7 +177,7 @@
             <div class="card mb-3">
                 <div class="card-header">Dokumen Sokongan</div>
                 <ul class="list-group list-group-flush">
-                    @foreach ($application->permit_type->requiredDocuments() as $type => $label)
+                    @foreach ($application->requiredDocuments() as $type => $label)
                         @php $doc = $application->documentFor($type); @endphp
                         <li class="list-group-item d-flex flex-column flex-sm-row justify-content-between gap-1 py-3">
                             <span>{{ $label }}</span>

@@ -133,7 +133,7 @@
         <h2>C. DOKUMEN SOKONGAN</h2>
         <table class="grid">
             <tr><th style="width: 5%;">#</th><th style="width: 35%;">Dokumen</th><th>Nama Fail</th><th style="width: 18%;">Tarikh Muat Naik</th></tr>
-            @foreach ($application->permit_type->requiredDocuments() as $type => $label)
+            @foreach ($application->requiredDocuments() as $type => $label)
                 @php $doc = $application->documentFor($type); @endphp
                 <tr>
                     <td>{{ $loop->iteration }}</td>

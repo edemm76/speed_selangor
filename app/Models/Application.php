@@ -188,6 +188,12 @@ class Application extends Model
         return WorkingDays::between($this->submitted_at, $this->decidedAt() ?? now());
     }
 
+    /** Documents this application needs (companies also upload the SSM company information) */
+    public function requiredDocuments(): array
+    {
+        return $this->permit_type->requiredDocuments((bool) $this->vendor?->isCompany());
+    }
+
     /** "Lot 3388, Mukim Jeram" (or "—" when not filled in) */
     public function lotLine(): string
     {
@@ -299,6 +305,6 @@ class Application extends Model
     {
         $uploaded = $this->documents->pluck('document_type')->all();
 
-        return array_diff_key($this->permit_type->requiredDocuments(), array_flip($uploaded));
+        return array_diff_key($this->requiredDocuments(), array_flip($uploaded));
     }
 }

@@ -175,15 +175,15 @@ class ApplicationController extends Controller
         }
 
         $upload = config('speed.upload');
-        $docTypes = array_keys($application->permit_type->requiredDocuments());
+        $docTypes = array_keys($application->requiredDocuments());
 
         $data = $request->validate([
             'project_description' => ['required', 'string', 'max:2000'],
             'lot_no' => ['required', 'string', 'max:100'],
-            'mukim' => ['required', 'string', 'max:100'],
+            'mukim' => ['required', Rule::in(config('speed.mukims'))],
             'site_address' => ['required', 'string', 'max:500'],
-            'latitude' => ['required', 'numeric', 'between:' . implode(',', config('speed.location.lat'))],
-            'longitude' => ['required', 'numeric', 'between:' . implode(',', config('speed.location.lng'))],
+            'latitude' => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
             'documents' => ['nullable', 'array'],
             'documents.*' => ['nullable', 'file', 'mimes:' . implode(',', $upload['mimes']), 'max:' . $upload['max_kb']],
             'response' => ['nullable', 'string', 'max:1000'],
@@ -194,7 +194,7 @@ class ApplicationController extends Controller
 
         // [E1: Missing Required File] every required document must exist (old file or new upload)
         $application->load('documents');
-        $missing = collect($application->permit_type->requiredDocuments())
+        $missing = collect($application->requiredDocuments())
             ->reject(fn ($label, $type) => $application->documentFor($type) || $request->hasFile("documents.$type"));
 
         if ($missing->isNotEmpty()) {
@@ -266,16 +266,16 @@ class ApplicationController extends Controller
             'project_description' => ['nullable', 'string', 'max:2000'],
             'site_address' => ['nullable', 'string', 'max:500'],
             'lot_no' => ['nullable', 'string', 'max:100'],
-            'mukim' => ['nullable', 'string', 'max:100'],
-            // Map pin, must be inside Selangor (required on submit, see below)
-            'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'between:' . implode(',', config('speed.location.lat'))],
-            'longitude' => ['nullable', 'required_with:latitude', 'numeric', 'between:' . implode(',', config('speed.location.lng'))],
+            'mukim' => ['nullable', Rule::in(config('speed.mukims'))],
+            // Map pin (required on submit, see below)
+            'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'required_with:latitude', 'numeric', 'between:-180,180'],
             'documents' => ['nullable', 'array'],
             'documents.*' => ['nullable', 'file', 'mimes:' . implode(',', $upload['mimes']), 'max:' . $upload['max_kb']],
         ], $this->messages(), $this->attributes());
 
         $permit = PermitType::from($request->input('permit_type'));
-        $docTypes = array_keys($permit->requiredDocuments());
+        $docTypes = array_keys($permit->requiredDocuments(Auth::guard('vendor')->user()->isCompany()));
 
         DB::transaction(function () use ($request, $application, $permit, $docTypes) {
             $application->fill([
@@ -387,8 +387,9 @@ class ApplicationController extends Controller
             'permit_type.enum' => 'Jenis permit tidak sah.',
             'max' => ':attribute terlalu panjang.',
             'numeric' => ':attribute mesti nombor.',
-            'latitude.between' => 'Latitud mesti berada dalam negeri Selangor (2.5 hingga 3.9).',
-            'longitude.between' => 'Longitud mesti berada dalam negeri Selangor (100.7 hingga 102.0).',
+            'latitude.between' => 'Latitud tidak sah (mesti antara -90 hingga 90).',
+            'longitude.between' => 'Longitud tidak sah (mesti antara -180 hingga 180).',
+            'mukim.in' => 'Sila pilih mukim daripada senarai.',
             'required_with' => 'Sila pin lokasi tapak pada peta (latitud dan longitud).',
             'latitude.required' => 'Sila pin lokasi tapak pada peta sebelum menghantar permohonan.',
             'longitude.required' => 'Sila pin lokasi tapak pada peta sebelum menghantar permohonan.',

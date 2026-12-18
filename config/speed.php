@@ -56,10 +56,14 @@ return [
         '2027-09-16', '2027-10-28',
     ],
 
-    // Site location must be inside Selangor (checked on submit)
+    // Mukim in the Kuala Selangor district (dropdown on the application form)
+    'mukims' => [
+        'Api-Api', 'Ujong Permatang', 'Ulu Tinggi', 'Ijok', 'Jeram',
+        'Kuala Selangor', 'Pasangan', 'Tanjong Karang', 'Bestari Jaya',
+    ],
+
+    // Map: where the site map starts. The pin itself is not restricted to an area.
     'location' => [
-        'lat' => [2.5, 3.9],
-        'lng' => [100.7, 102.0],
         'center' => [3.3405, 101.2504], // Kuala Selangor
     ],
 

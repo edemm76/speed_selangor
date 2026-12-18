@@ -15,11 +15,10 @@
 
 @include('partials.leaflet')
 
-<div id="locPicker" data-center="{{ json_encode($bounds['center']) }}"
-     data-lat-range="{{ json_encode($bounds['lat']) }}" data-lng-range="{{ json_encode($bounds['lng']) }}">
+<div id="locPicker" data-center="{{ json_encode($bounds['center']) }}">
     <label class="form-label mb-1">Lokasi Tapak di Peta <span class="text-danger">*</span></label>
     <p class="small text-muted mb-2">
-        Cari tempat, klik pada peta, atau guna lokasi semasa anda. Seret pin untuk laraskan kedudukan. Lokasi mesti dalam negeri Selangor.
+        Cari tempat, klik pada peta, atau guna lokasi semasa anda. Seret pin untuk laraskan kedudukan.
     </p>
 
     {{-- Toolbar --}}
@@ -73,8 +72,6 @@
     const results = document.getElementById('locResults');
     const address = document.getElementById('site_address');
     const center = JSON.parse(wrap.dataset.center);
-    const latRange = JSON.parse(wrap.dataset.latRange);
-    const lngRange = JSON.parse(wrap.dataset.lngRange);
 
     const hasPin = latIn.value !== '' && lngIn.value !== '';
     const map = L.map('locMap').setView(hasPin ? [+latIn.value, +lngIn.value] : center, hasPin ? 16 : 11);
@@ -86,10 +83,6 @@
     function setStatus(msg, isError) {
         status.textContent = msg;
         status.className = 'small mt-2 mb-0 ' + (isError ? 'text-danger' : 'text-muted');
-    }
-
-    function inSelangor(lat, lng) {
-        return lat >= latRange[0] && lat <= latRange[1] && lng >= lngRange[0] && lng <= lngRange[1];
     }
 
     function setPin(lat, lng, zoom) {
@@ -104,11 +97,7 @@
             marker.on('dragend', function (e) { const p = e.target.getLatLng(); setPin(p.lat, p.lng); });
         }
         if (zoom) map.setView([lat, lng], zoom);
-        if (inSelangor(lat, lng)) {
-            setStatus('✓ Pin ditetapkan. Seret pin untuk laraskan kedudukan.');
-        } else {
-            setStatus('Lokasi ini di luar negeri Selangor. Sila pilih lokasi tapak dalam Selangor.', true);
-        }
+        setStatus('✓ Pin ditetapkan. Seret pin untuk laraskan kedudukan.');
     }
 
     function clearPin() {
@@ -149,7 +138,7 @@
 
     document.getElementById('locClearBtn').addEventListener('click', clearPin);
 
-    // Place search (Nominatim / OpenStreetMap), Malaysia only
+    // Place search (Nominatim / OpenStreetMap)
     let reqId = 0;
     function hideResults() { results.classList.add('d-none'); }
     function doSearch() {
@@ -157,7 +146,7 @@
         if (q.length < 3) { setStatus('Taip sekurang-kurangnya 3 aksara untuk cari.', true); return; }
         const id = ++reqId;
         setStatus('Mencari…');
-        fetch('https://nominatim.openstreetmap.org/search?format=json&limit=6&countrycodes=my&q=' + encodeURIComponent(q), {
+        fetch('https://nominatim.openstreetmap.org/search?format=json&limit=6&q=' + encodeURIComponent(q), {
             headers: { 'Accept-Language': 'ms,en' }
         })
             .then(function (r) { return r.json(); })
