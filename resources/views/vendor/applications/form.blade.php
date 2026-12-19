@@ -36,10 +36,24 @@
             @method('PUT')
         @endunless
 
-        {{-- 1. Permit type --}}
+        {{-- 1. Permit type: with only one type (KM) it is shown as information, not as a choice --}}
         <div class="card mb-3">
-            <div class="card-header">1. Jenis Permit <span class="text-danger">*</span></div>
+            <div class="card-header">1. Jenis Permit{!! count($permitCases) > 1 ? ' <span class="text-danger">*</span>' : '' !!}</div>
             <div class="card-body">
+                @if (count($permitCases) === 1)
+                    @php $permit = $permitCases[0]; @endphp
+                    <input type="hidden" name="permit_type" value="{{ $permit->value }}">
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-light border flex-shrink-0"
+                              style="width: 44px; height: 44px;">
+                            <i class="bi {{ $permitIcons[$permit->value] }} fs-5" style="color: var(--ss-navy);"></i>
+                        </span>
+                        <div>
+                            <div class="fw-semibold">{{ $permit->label() }}</div>
+                            <div class="small text-muted">{{ $permitHints[$permit->value] }}</div>
+                        </div>
+                    </div>
+                @else
                 <div class="row g-3">
                     @foreach ($permitCases as $permit)
                         <div class="{{ count($permitCases) === 1 ? 'col-md-8 col-lg-6' : 'col-md-4' }}">
@@ -55,6 +69,7 @@
                         </div>
                     @endforeach
                 </div>
+                @endif
             </div>
         </div>
 
@@ -200,7 +215,9 @@
             // Show only the documents for the chosen permit type.
             // Hidden inputs are disabled so they are not sent with the form.
             function showGroup() {
-                const checked = document.querySelector('input[name="permit_type"]:checked');
+                // Radio buttons when there are several types; a hidden input when there is only one
+                const checked = document.querySelector('input[name="permit_type"]:checked')
+                    || document.querySelector('input[type="hidden"][name="permit_type"]');
                 const value = checked ? checked.value : null;
                 groups.forEach(function (group) {
                     const active = group.dataset.permit === value;
