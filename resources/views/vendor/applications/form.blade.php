@@ -172,11 +172,11 @@
                     </div>
                 @endforeach
 
-                @unless ($isNew)
+                @if (! $isNew && count($permitCases) > 1)
                     <div class="form-text"><i class="bi bi-info-circle"></i>
                         Jika anda menukar jenis permit, dokumen yang tidak diperlukan untuk permit baharu akan dipadam apabila disimpan.
                     </div>
-                @endunless
+                @endif
             </div>
         </div>
 
